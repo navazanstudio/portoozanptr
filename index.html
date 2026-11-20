@@ -1,0 +1,1991 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fauzan Putra Afandi, S.Pd. | Creative Developer & Math Educator</title>
+    
+    <!-- Google Fonts: Montserrat & JetBrains Mono for technical accents -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;600;700&family=Montserrat:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Three.js for Interactive 3D WebGL Mathematical Background -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Montserrat', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        zinc: {
+                            950: '#070708',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* =========================================================
+           1. CORE BASE & CUSTOM SCROLLBAR
+        ========================================================= */
+        :root {
+            --bg-dark: #070708;
+            --accent: #ffffff;
+        }
+
+        html, body {
+            background-color: var(--bg-dark);
+            font-family: 'Montserrat', sans-serif;
+            overflow-x: hidden;
+            max-width: 100vw;
+        }
+
+        /* Hide default cursor only on fine-pointer devices (desktop) when custom cursor is active */
+        @media (pointer: fine) {
+            body.custom-cursor-active {
+                cursor: none;
+            }
+            body.custom-cursor-active a,
+            body.custom-cursor-active button,
+            body.custom-cursor-active input,
+            body.custom-cursor-active textarea {
+                cursor: none;
+            }
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #070708; }
+        ::-webkit-scrollbar-thumb { background: #27272a; border-radius: 999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #71717a; }
+
+        /* =========================================================
+           2. WEBGL CANVAS & FILM GRAIN OVERLAY
+        ========================================================= */
+        #webgl-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+            opacity: 0.55;
+        }
+
+        /* Subtle editorial noise overlay for luxury dark aesthetic */
+        .noise-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 1;
+            pointer-events: none;
+            opacity: 0.035;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+        }
+
+        /* =========================================================
+           3. CINEMATIC PRELOADER CURTAIN
+        ========================================================= */
+        #preloader {
+            position: fixed;
+            inset: 0;
+            z-index: 100;
+            background: #050506;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.9s cubic-bezier(0.77, 0, 0.175, 1), opacity 0.6s ease;
+        }
+        #preloader.loaded {
+            transform: translateY(-100%);
+            pointer-events: none;
+        }
+
+        /* =========================================================
+           4. MAGNETIC CUSTOM CURSOR
+        ========================================================= */
+        .cursor-dot {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 8px;
+            height: 8px;
+            background: #ffffff;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 9999;
+            transform: translate(-50%, -50%);
+            transition: width 0.25s ease, height 0.25s ease, background-color 0.25s ease;
+            mix-blend-mode: difference;
+        }
+        .cursor-ring {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 38px;
+            height: 38px;
+            border: 1px solid rgba(255, 255, 255, 0.45);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 9998;
+            transform: translate(-50%, -50%);
+            transition: width 0.3s cubic-bezier(0.16, 1, 0.3, 1),
+                        height 0.3s cubic-bezier(0.16, 1, 0.3, 1),
+                        border-color 0.3s ease,
+                        background-color 0.3s ease;
+            mix-blend-mode: difference;
+        }
+        .cursor-ring.hovered {
+            width: 68px;
+            height: 68px;
+            background: rgba(255, 255, 255, 0.12);
+            border-color: rgba(255, 255, 255, 0.9);
+        }
+
+        /* =========================================================
+           5. ADVANCED SCROLL REVEAL & MASKED TEXT ANIMATIONS
+        ========================================================= */
+        .reveal-up, .reveal-left, .reveal-right, .reveal-scale, .reveal-flip, .reveal-blur {
+            opacity: 0;
+            will-change: transform, opacity, filter;
+            transition: transform 0.95s cubic-bezier(0.16, 1, 0.3, 1),
+                        opacity 0.95s cubic-bezier(0.16, 1, 0.3, 1),
+                        filter 0.95s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .reveal-up { transform: translateY(55px); }
+        .reveal-up.active { opacity: 1; transform: translateY(0); }
+
+        .reveal-left { transform: translateX(-55px); }
+        .reveal-left.active { opacity: 1; transform: translateX(0); }
+
+        .reveal-right { transform: translateX(55px); }
+        .reveal-right.active { opacity: 1; transform: translateX(0); }
+
+        .reveal-scale { transform: scale(0.9); }
+        .reveal-scale.active { opacity: 1; transform: scale(1); }
+
+        .reveal-flip { transform: perspective(900px) rotateX(28deg) translateY(30px); transform-origin: top center; }
+        .reveal-flip.active { opacity: 1; transform: perspective(900px) rotateX(0deg) translateY(0); }
+
+        .reveal-blur { filter: blur(12px); transform: translateY(24px); }
+        .reveal-blur.active { opacity: 1; filter: blur(0); transform: translateY(0); }
+
+        /* Masked Split-Line Hero Reveal */
+        .mask-line {
+            overflow: hidden;
+            display: block;
+        }
+        .mask-line > span {
+            display: inline-block;
+            transform: translateY(115%);
+            transition: transform 1.1s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .hero-ready .mask-line > span {
+            transform: translateY(0);
+        }
+
+        /* =========================================================
+           6. MORPHING BLOB & ORBITING RINGS
+        ========================================================= */
+        .morphing-blob {
+            border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%;
+            animation: morph 9s ease-in-out infinite;
+        }
+        @keyframes morph {
+            0%   { border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%; }
+            33%  { border-radius: 38% 62% 55% 45% / 50% 62% 38% 50%; }
+            66%  { border-radius: 52% 48% 35% 65% / 42% 35% 65% 58%; }
+            100% { border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%; }
+        }
+
+        @keyframes slowSpin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        .orbit-ring {
+            animation: slowSpin 24s linear infinite;
+        }
+        .orbit-ring-reverse {
+            animation: slowSpin 32s linear infinite reverse;
+        }
+
+        /* =========================================================
+           7. INFINITE KINETIC MARQUEE TICKER
+        ========================================================= */
+        .marquee-track {
+            display: flex;
+            width: max-content;
+            animation: marqueeScroll 28s linear infinite;
+        }
+        .marquee-wrapper:hover .marquee-track {
+            animation-play-state: paused;
+        }
+        @keyframes marqueeScroll {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+
+        /* =========================================================
+           8. 3D TILT + RADIAL SPOTLIGHT CARDS
+        ========================================================= */
+        .spotlight-card {
+            position: relative;
+            background: rgba(16, 16, 19, 0.65);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            transform-style: preserve-3d;
+            transition: transform 0.2s ease-out, border-color 0.35s ease, box-shadow 0.35s ease;
+            overflow: hidden;
+        }
+        .spotlight-card::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(
+                520px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+                rgba(255, 255, 255, 0.11),
+                transparent 45%
+            );
+            opacity: 0;
+            transition: opacity 0.35s ease;
+            pointer-events: none;
+            z-index: 1;
+        }
+        .spotlight-card:hover::before {
+            opacity: 1;
+        }
+        .spotlight-card:hover {
+            border-color: rgba(255, 255, 255, 0.28);
+            box-shadow: 0 20px 50px -15px rgba(0, 0, 0, 0.85);
+        }
+
+        /* =========================================================
+           9. MASSIVE OUTLINE WATERMARK & SKILL BARS
+        ========================================================= */
+        .bg-number-outline {
+            position: absolute;
+            font-size: clamp(10rem, 22vw, 24rem);
+            line-height: 1;
+            font-weight: 900;
+            color: transparent;
+            -webkit-text-stroke: 1.5px rgba(255, 255, 255, 0.035);
+            z-index: 0;
+            pointer-events: none;
+            user-select: none;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            will-change: transform;
+        }
+
+        .skill-fill {
+            width: 0%;
+            transition: width 1.5s cubic-bezier(0.16, 1, 0.3, 1);
+            position: relative;
+        }
+        .skill-fill::after {
+            content: '';
+            position: absolute;
+            right: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #ffffff;
+            box-shadow: 0 0 12px 2px rgba(255, 255, 255, 0.8);
+        }
+
+        /* Timeline Scroll Laser Spine */
+        .timeline-spine-fill {
+            height: 0%;
+            transition: height 0.15s linear;
+            box-shadow: 0 0 12px rgba(255, 255, 255, 0.5);
+        }
+
+        /* Active Filter Button Style */
+        .filter-btn.active-filter {
+            background-color: #ffffff;
+            color: #070708;
+            border-color: #ffffff;
+        }
+
+        /* Project card show/hide animation */
+        .project-card-item {
+            transition: opacity 0.4s ease, transform 0.4s ease;
+        }
+        .project-card-item.hidden-item {
+            display: none;
+        }
+
+        /* Floating Text Stroke Accent */
+        .text-outline-white {
+            color: transparent;
+            -webkit-text-stroke: 1.5px rgba(255, 255, 255, 0.85);
+            transition: color 0.4s ease;
+        }
+        .text-outline-white:hover {
+            color: #ffffff;
+        }
+    </style>
+</head>
+<body class="text-zinc-300 antialiased relative selection:bg-white selection:text-black">
+
+    <!-- =========================================================
+         CINEMATIC PRELOADER CURTAIN
+    ========================================================= -->
+    <div id="preloader">
+        <div class="flex flex-col items-center gap-6 px-6 text-center">
+            <div class="flex items-center gap-3 text-xs font-mono tracking-[0.4em] text-zinc-500 uppercase">
+                <span class="w-2 h-2 rounded-full bg-white animate-ping"></span>
+                <span>INITIALIZING PORTFOLIO</span>
+            </div>
+            <div id="preloader-percent" class="text-6xl md:text-8xl font-black text-white tracking-tighter font-mono">00%</div>
+            <div class="w-56 h-[2px] bg-zinc-900 rounded-full overflow-hidden">
+                <div id="preloader-bar" class="h-full bg-white w-0 transition-all duration-100"></div>
+            </div>
+            <p class="text-[10px] font-mono tracking-[0.35em] text-zinc-500 uppercase">FAUZAN PUTRA AFANDI, S.Pd.</p>
+        </div>
+    </div>
+
+    <!-- Interactive 3D WebGL Background Canvas -->
+    <canvas id="webgl-bg"></canvas>
+    <!-- Subtle Editorial Noise Layer -->
+    <div class="noise-overlay"></div>
+
+    <!-- Custom Magnetic Cursor (Hidden on Touch Devices via JS) -->
+    <div id="cursor-dot" class="cursor-dot hidden"></div>
+    <div id="cursor-ring" class="cursor-ring hidden"></div>
+
+    <!-- Top Scroll Progress Line -->
+    <div class="fixed top-0 left-0 w-full h-[2px] bg-zinc-900/50 z-50 pointer-events-none">
+        <div id="scroll-progress" class="h-full bg-gradient-to-r from-zinc-500 via-white to-white w-0 shadow-[0_0_10px_#fff]"></div>
+    </div>
+
+    <!-- Toast Notification Container (No alert() used!) -->
+    <div id="toast-container" class="fixed bottom-6 right-6 z-[90] flex flex-col gap-3 pointer-events-none"></div>
+
+    <!-- =========================================================
+         MOBILE MENU OVERLAY
+    ========================================================= -->
+    <div id="mobile-menu" class="fixed inset-0 bg-zinc-950/95 backdrop-blur-xl z-50 transform translate-x-full transition-transform duration-500 ease-in-out flex flex-col items-center justify-center gap-6 px-6">
+        <button id="close-menu-btn" aria-label="Close Menu" class="absolute top-6 right-6 p-3 rounded-full border border-zinc-800 text-white hover:bg-white hover:text-black transition-all">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+        </button>
+
+        <div class="flex flex-col items-center gap-5">
+            <a href="#about" class="mobile-link text-xl font-bold tracking-[0.25em] text-zinc-400 hover:text-white transition-colors lang-text" data-id="02 / TENTANG" data-en="02 / ABOUT">02 / TENTANG</a>
+            <a href="#projects" class="mobile-link text-xl font-bold tracking-[0.25em] text-zinc-400 hover:text-white transition-colors lang-text" data-id="03 / PROYEK" data-en="03 / PROJECTS">03 / PROYEK</a>
+            <a href="#education" class="mobile-link text-xl font-bold tracking-[0.25em] text-zinc-400 hover:text-white transition-colors lang-text" data-id="04 / PENDIDIKAN" data-en="04 / EDUCATION">04 / PENDIDIKAN</a>
+            <a href="#experience" class="mobile-link text-xl font-bold tracking-[0.25em] text-zinc-400 hover:text-white transition-colors lang-text" data-id="05 / PENGALAMAN" data-en="05 / EXPERIENCE">05 / PENGALAMAN</a>
+            <a href="#achievement" class="mobile-link text-xl font-bold tracking-[0.25em] text-zinc-400 hover:text-white transition-colors lang-text" data-id="06 / PENCAPAIAN" data-en="06 / ACHIEVEMENT">06 / PENCAPAIAN</a>
+            <a href="#contact" class="mobile-link text-xl font-bold tracking-[0.25em] text-zinc-400 hover:text-white transition-colors lang-text" data-id="07 / KONTAK" data-en="07 / CONTACT">07 / KONTAK</a>
+        </div>
+
+        <!-- Mobile Language Switcher -->
+        <button onclick="toggleLang()" class="mt-4 px-5 py-2.5 rounded-full border border-zinc-700 text-xs font-mono tracking-widest text-white flex items-center gap-2 hover:border-white transition-colors">
+            <span class="lang-id-indicator text-white font-bold">ID</span>
+            <span class="text-zinc-600">/</span>
+            <span class="lang-en-indicator text-zinc-500">EN</span>
+        </button>
+
+        <!-- Socials in Mobile Menu -->
+        <div class="flex gap-6 mt-4">
+            <a href="https://linkedin.com" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" class="p-3 rounded-full border border-zinc-800 text-zinc-400 hover:text-white hover:border-white transition-all">
+                <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/></svg>
+            </a>
+            <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" aria-label="Instagram" class="p-3 rounded-full border border-zinc-800 text-zinc-400 hover:text-white hover:border-white transition-all">
+                <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg>
+            </a>
+            <a href="mailto:fznptr15@gmail.com" aria-label="Email" class="p-3 rounded-full border border-zinc-800 text-zinc-400 hover:text-white hover:border-white transition-all">
+                <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M0 3v18h24v-18h-24zm21.518 2l-9.518 7.713-9.518-7.713h19.036zm-19.518 14v-11.817l10 8.104 10-8.104v11.817h-20z"/></svg>
+            </a>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         STICKY LEFT SOCIAL SIDEBAR (DESKTOP)
+    ========================================================= -->
+    <aside class="hidden lg:flex fixed left-7 top-1/2 -translate-y-1/2 flex-col items-center gap-6 z-40">
+        <div class="w-[1px] h-12 bg-gradient-to-b from-transparent to-zinc-700"></div>
+        <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" data-magnetic class="magnetic-el p-2 text-zinc-500 hover:text-white transition-colors" aria-label="Instagram">
+            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg>
+        </a>
+        <a href="https://linkedin.com" target="_blank" rel="noopener noreferrer" data-magnetic class="magnetic-el p-2 text-zinc-500 hover:text-white transition-colors" aria-label="LinkedIn">
+            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/></svg>
+        </a>
+        <a href="mailto:fznptr15@gmail.com" data-magnetic class="magnetic-el p-2 text-zinc-500 hover:text-white transition-colors" aria-label="Email">
+            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M0 3v18h24v-18h-24zm21.518 2l-9.518 7.713-9.518-7.713h19.036zm-19.518 14v-11.817l10 8.104 10-8.104v11.817h-20z"/></svg>
+        </a>
+        <div class="w-[1px] h-12 bg-gradient-to-t from-transparent to-zinc-700"></div>
+    </aside>
+
+    <!-- =========================================================
+         STICKY RIGHT SECTION NAVIGATION DOTS (DESKTOP)
+    ========================================================= -->
+    <aside class="hidden xl:flex fixed right-7 top-1/2 -translate-y-1/2 flex-col items-end gap-4 z-40" id="section-dots">
+        <a href="#hero" data-section="hero" class="section-dot group flex items-center gap-3 text-[9px] font-mono tracking-widest text-zinc-600 hover:text-white transition-colors">
+            <span class="opacity-0 group-hover:opacity-100 transition-opacity">01</span>
+            <span class="dot-indicator w-2 h-2 rounded-full bg-zinc-700 group-hover:bg-white transition-all"></span>
+        </a>
+        <a href="#about" data-section="about" class="section-dot group flex items-center gap-3 text-[9px] font-mono tracking-widest text-zinc-600 hover:text-white transition-colors">
+            <span class="opacity-0 group-hover:opacity-100 transition-opacity">02</span>
+            <span class="dot-indicator w-2 h-2 rounded-full bg-zinc-700 group-hover:bg-white transition-all"></span>
+        </a>
+        <a href="#projects" data-section="projects" class="section-dot group flex items-center gap-3 text-[9px] font-mono tracking-widest text-zinc-600 hover:text-white transition-colors">
+            <span class="opacity-0 group-hover:opacity-100 transition-opacity">03</span>
+            <span class="dot-indicator w-2 h-2 rounded-full bg-zinc-700 group-hover:bg-white transition-all"></span>
+        </a>
+        <a href="#education" data-section="education" class="section-dot group flex items-center gap-3 text-[9px] font-mono tracking-widest text-zinc-600 hover:text-white transition-colors">
+            <span class="opacity-0 group-hover:opacity-100 transition-opacity">04</span>
+            <span class="dot-indicator w-2 h-2 rounded-full bg-zinc-700 group-hover:bg-white transition-all"></span>
+        </a>
+        <a href="#experience" data-section="experience" class="section-dot group flex items-center gap-3 text-[9px] font-mono tracking-widest text-zinc-600 hover:text-white transition-colors">
+            <span class="opacity-0 group-hover:opacity-100 transition-opacity">05</span>
+            <span class="dot-indicator w-2 h-2 rounded-full bg-zinc-700 group-hover:bg-white transition-all"></span>
+        </a>
+        <a href="#achievement" data-section="achievement" class="section-dot group flex items-center gap-3 text-[9px] font-mono tracking-widest text-zinc-600 hover:text-white transition-colors">
+            <span class="opacity-0 group-hover:opacity-100 transition-opacity">06</span>
+            <span class="dot-indicator w-2 h-2 rounded-full bg-zinc-700 group-hover:bg-white transition-all"></span>
+        </a>
+        <a href="#contact" data-section="contact" class="section-dot group flex items-center gap-3 text-[9px] font-mono tracking-widest text-zinc-600 hover:text-white transition-colors">
+            <span class="opacity-0 group-hover:opacity-100 transition-opacity">07</span>
+            <span class="dot-indicator w-2 h-2 rounded-full bg-zinc-700 group-hover:bg-white transition-all"></span>
+        </a>
+    </aside>
+
+    <!-- =========================================================
+         TOP GLASS NAVIGATION BAR
+    ========================================================= -->
+    <nav id="navbar" class="fixed top-0 w-full bg-zinc-950/70 backdrop-blur-xl border-b border-zinc-800/40 z-40 py-4 px-6 lg:px-12 flex justify-between items-center transition-all duration-300">
+        <a href="#hero" data-magnetic class="magnetic-el text-sm md:text-base font-black text-white tracking-[0.22em] flex items-center gap-2.5 group">
+            <span class="w-8 h-8 rounded-lg border border-zinc-700 group-hover:border-white flex items-center justify-center transition-colors">
+                <svg class="w-4 h-4 text-white group-hover:rotate-90 transition-transform duration-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 10l-2 1m0 0l-2-1m2 1v2.5M20 7l-2 1m2-1l-2-1m2 1v2.5M14 4l-2-1-2 1M4 7l2-1M4 7l2 1M4 7v2.5M12 21l-2-1m2 1l2-1m-2 1v-2.5M6 18l-2-1v-2.5M18 18l2-1v-2.5"></path></svg>
+            </span>
+            <span>FAUZAN PUTRA</span>
+        </a>
+
+        <!-- Desktop Menu -->
+        <div class="hidden lg:flex items-center gap-8 text-[10px] font-bold tracking-[0.22em] text-zinc-400">
+            <a href="#about" class="hover:text-white transition-colors lang-text" data-id="TENTANG" data-en="ABOUT">TENTANG</a>
+            <a href="#projects" class="hover:text-white transition-colors lang-text" data-id="PROYEK" data-en="PROJECTS">PROYEK</a>
+            <a href="#education" class="hover:text-white transition-colors lang-text" data-id="PENDIDIKAN" data-en="EDUCATION">PENDIDIKAN</a>
+            <a href="#experience" class="hover:text-white transition-colors lang-text" data-id="PENGALAMAN" data-en="EXPERIENCE">PENGALAMAN</a>
+            <a href="#achievement" class="hover:text-white transition-colors lang-text" data-id="PENCAPAIAN" data-en="ACHIEVEMENT">PENCAPAIAN</a>
+            <a href="#contact" class="hover:text-white transition-colors lang-text" data-id="KONTAK" data-en="CONTACT">KONTAK</a>
+            
+            <!-- Language Toggle -->
+            <button onclick="toggleLang()" id="langBtn" data-magnetic class="magnetic-el text-white hover:border-white transition-colors ml-2 border border-zinc-700/80 px-3.5 py-1.5 rounded-full flex items-center gap-1.5 font-mono text-[10px]">
+                <span class="lang-id-indicator text-white font-bold">ID</span>
+                <span class="text-zinc-600">/</span>
+                <span class="lang-en-indicator text-zinc-500">EN</span>
+            </button>
+        </div>
+
+        <!-- Mobile Menu Button -->
+        <button id="open-menu-btn" aria-label="Open Navigation Menu" class="lg:hidden p-2.5 rounded-lg border border-zinc-800 text-white hover:border-white transition-colors">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"></path></svg>
+        </button>
+    </nav>
+
+    <!-- =========================================================
+         MAIN CONTENT WRAPPER
+    ========================================================= -->
+    <main class="relative z-10 w-full flex flex-col items-center">
+
+        <!-- =====================================================
+             01. HERO SECTION
+        ===================================================== -->
+        <section id="hero" class="relative w-full min-h-screen flex items-center justify-center px-6 pt-28 pb-16 overflow-hidden lg:pl-28 xl:pr-24 border-b border-zinc-900/60">
+            <div class="bg-number-outline parallax-watermark" data-speed="0.18">01</div>
+
+            <!-- Section Number Corner Badge -->
+            <div class="absolute bottom-10 left-10 flex-col hidden lg:flex z-20 reveal-up">
+                <span class="text-6xl font-black text-white tracking-tighter leading-none">01</span>
+                <div class="w-full h-1.5 bg-white mt-2 rounded-full"></div>
+            </div>
+
+            <!-- Animated Scroll Down Cue -->
+            <a href="#about" class="absolute bottom-14 right-14 hidden lg:flex flex-col items-center gap-4 z-20 group">
+                <span class="rotate-90 origin-center text-[9px] font-mono tracking-[0.35em] text-zinc-500 group-hover:text-white transition-colors whitespace-nowrap mb-6">SCROLL DOWN</span>
+                <div class="w-[1px] h-12 bg-zinc-800 overflow-hidden relative">
+                    <div class="w-full h-1/2 bg-white absolute top-0 animate-bounce"></div>
+                </div>
+            </a>
+
+            <div class="relative z-10 w-full max-w-6xl flex flex-col-reverse lg:flex-row items-center justify-between gap-12 lg:gap-16">
+                
+                <!-- Hero Left Typography -->
+                <div class="flex-1 flex flex-col items-center lg:items-start text-center lg:text-left">
+                    <!-- Availability Status Pill -->
+                    <div class="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full border border-zinc-800 bg-zinc-900/60 backdrop-blur-md mb-6 reveal-blur">
+                        <span class="relative flex h-2 w-2">
+                            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75"></span>
+                            <span class="relative inline-flex rounded-full h-2 w-2 bg-white"></span>
+                        </span>
+                        <span class="text-[10px] font-mono tracking-[0.2em] text-zinc-300 uppercase lang-text" data-id="FAUZAN PUTRA AFANDI, S.Pd. • SIDOARJO, ID" data-en="FAUZAN PUTRA AFANDI, S.Pd. • SIDOARJO, ID">FAUZAN PUTRA AFANDI, S.Pd. • SIDOARJO, ID</span>
+                    </div>
+
+                    <!-- Kinetic Split-Line Headline -->
+                    <h1 class="text-5xl sm:text-6xl md:text-7xl xl:text-[5.2rem] font-black text-white leading-[1.03] tracking-tighter mb-4">
+                        <span class="mask-line"><span class="scramble-text" data-scramble="CREATIVE">CREATIVE</span></span>
+                        <span class="mask-line" style="transition-delay: 0.15s;"><span class="text-outline-white scramble-text" data-scramble="DEVELOPER">DEVELOPER</span></span>
+                    </h1>
+
+                    <!-- Dynamic Rotating Role Ticker -->
+                    <div class="h-8 flex items-center justify-center lg:justify-start gap-2.5 mb-8">
+                        <span class="text-zinc-600 font-mono text-sm">//</span>
+                        <p id="rotating-role" class="text-sm sm:text-base md:text-lg font-mono tracking-[0.2em] text-zinc-300 uppercase font-medium">WEB DEVELOPER &amp; IT SYSTEMS ANALYST</p>
+                        <span class="w-[2px] h-5 bg-white animate-pulse"></span>
+                    </div>
+
+                    <!-- Hero CTA Buttons -->
+                    <div class="flex flex-wrap items-center justify-center lg:justify-start gap-4 reveal-up" style="transition-delay: 0.25s;">
+                        <a href="#projects" data-magnetic class="magnetic-el px-8 py-4 rounded-full bg-white text-zinc-950 font-bold uppercase tracking-[0.2em] text-[11px] hover:bg-zinc-200 transition-all shadow-[0_0_30px_rgba(255,255,255,0.18)] flex items-center gap-3">
+                            <span class="lang-text" data-id="LIHAT PROYEK" data-en="EXPLORE PROJECTS">LIHAT PROYEK</span>
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path></svg>
+                        </a>
+                        <a href="https://lethwgfaqxrdhwcqctze.supabase.co/storage/v1/object/public/dokumentasi%20ojan/Pribadi/CV.pdf" target="_blank" rel="noopener noreferrer" data-magnetic class="magnetic-el px-8 py-4 rounded-full border border-zinc-700 text-white font-bold uppercase tracking-[0.2em] text-[11px] hover:border-white hover:bg-white/5 transition-all flex items-center gap-2.5">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                            <span class="lang-text" data-id="UNDUH CV" data-en="DOWNLOAD CV">UNDUH CV</span>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Hero Right: Morphing Profile Photo + Orbiting Mathematical Rings -->
+                <div class="relative w-64 h-64 sm:w-80 sm:h-80 md:w-[410px] md:h-[410px] shrink-0 flex items-center justify-center reveal-scale">
+                    <!-- Outer Orbital Dashed Rings -->
+                    <div class="absolute -inset-5 rounded-full border border-dashed border-zinc-800/80 orbit-ring pointer-events-none"></div>
+                    <div class="absolute -inset-10 rounded-full border border-zinc-900/90 orbit-ring-reverse pointer-events-none hidden sm:block">
+                        <span class="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 w-2.5 h-2.5 rounded-full bg-white shadow-[0_0_12px_#fff]"></span>
+                    </div>
+
+                    <!-- Morphing Glow Shadow -->
+                    <div class="absolute inset-2 morphing-blob bg-gradient-to-tr from-zinc-800 via-zinc-700/40 to-white/20 blur-xl opacity-50 -z-10"></div>
+                    
+                    <!-- Profile Image Container -->
+                    <div class="w-full h-full morphing-blob overflow-hidden border border-zinc-700/70 bg-zinc-900 shadow-2xl relative group">
+                        <img
+                            src="src/WhatsApp Image 2026-09-13 at 18.01.51.jpeg"
+                            onerror="this.onerror=null; this.src='https://placehold.co/500x500/141417/ffffff?text=FAUZAN+PUTRA';"
+                            alt="Fauzan Putra Afandi"
+                            class="w-full h-full object-cover grayscale contrast-125 group-hover:grayscale-0 group-hover:scale-105 transition-all duration-700"
+                        >
+                        <!-- Subtle Bottom Caption Overlay on Hover -->
+                        <div class="absolute inset-x-0 bottom-0 p-4 bg-gradient-to-t from-black/90 via-black/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 text-center">
+                            <span class="text-[10px] font-mono tracking-[0.25em] text-zinc-200 uppercase">S.Pd. • IS Student</span>
+                        </div>
+                    </div>
+
+                    <!-- Floating Math/Code Micro-Badges -->
+                    <div class="absolute -bottom-3 -left-3 sm:left-0 px-3.5 py-2 rounded-xl bg-zinc-950/90 border border-zinc-800 backdrop-blur-md shadow-xl flex items-center gap-2">
+                        <span class="text-white font-mono font-bold text-xs">∑</span>
+                        <span class="text-[10px] font-mono text-zinc-400 tracking-wider">GPA 3.66 CUM LAUDE</span>
+                    </div>
+                    <div class="absolute -top-2 -right-2 sm:right-2 px-3.5 py-2 rounded-xl bg-zinc-950/90 border border-zinc-800 backdrop-blur-md shadow-xl flex items-center gap-2">
+                        <span class="text-white font-mono font-bold text-xs">&lt;/&gt;</span>
+                        <span class="text-[10px] font-mono text-zinc-400 tracking-wider">5+ LIVE WEB APPS</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =====================================================
+             INFINITE KINETIC MARQUEE STRIP
+        ===================================================== -->
+        <div class="marquee-wrapper w-full overflow-hidden border-b border-zinc-900/80 bg-zinc-950/80 backdrop-blur-md py-5 select-none">
+            <div class="marquee-track flex items-center gap-10 text-xs sm:text-sm font-mono font-semibold tracking-[0.3em] text-zinc-500 uppercase">
+                <span class="text-white">WEB DEVELOPMENT</span><span>✦</span>
+                <span>IT SYSTEMS ANALYST</span><span>✦</span>
+                <span class="text-white">VUE.JS &amp; TAILWIND CSS</span><span>✦</span>
+                <span>SUPABASE &amp; CLOUDFLARE R2</span><span>✦</span>
+                <span class="text-white">MATHEMATICS EDUCATOR</span><span>✦</span>
+                <span>GOOGLE STUDENT AMBASSADOR</span><span>✦</span>
+                <span class="text-white">RSTUDIO &amp; DATA ANALYSIS</span><span>✦</span>
+                <span>GDGoC IPB UNIVERSITY</span><span>✦</span>
+                <!-- Duplicate for Seamless Loop -->
+                <span class="text-white">WEB DEVELOPMENT</span><span>✦</span>
+                <span>IT SYSTEMS ANALYST</span><span>✦</span>
+                <span class="text-white">VUE.JS &amp; TAILWIND CSS</span><span>✦</span>
+                <span>SUPABASE &amp; CLOUDFLARE R2</span><span>✦</span>
+                <span class="text-white">MATHEMATICS EDUCATOR</span><span>✦</span>
+                <span>GOOGLE STUDENT AMBASSADOR</span><span>✦</span>
+                <span class="text-white">RSTUDIO &amp; DATA ANALYSIS</span><span>✦</span>
+                <span>GDGoC IPB UNIVERSITY</span><span>✦</span>
+            </div>
+        </div>
+
+        <!-- =====================================================
+             02. ABOUT & SKILLS SECTION
+        ===================================================== -->
+        <section id="about" class="relative w-full flex items-center justify-center px-6 py-28 lg:py-36 border-b border-zinc-900/60 overflow-hidden lg:pl-28 xl:pr-24">
+            <div class="bg-number-outline parallax-watermark" data-speed="0.15">02</div>
+            
+            <div class="absolute bottom-10 left-10 flex-col hidden lg:flex z-20 reveal-up">
+                <span class="text-6xl font-black text-white tracking-tighter leading-none">02</span>
+                <div class="w-full h-1.5 bg-white mt-2 rounded-full"></div>
+            </div>
+
+            <div class="relative z-10 w-full max-w-6xl grid grid-cols-1 lg:grid-cols-12 gap-14 lg:gap-16 items-start">
+                
+                <!-- Left Column: Bio & Animated Stats -->
+                <div class="lg:col-span-7 reveal-left">
+                    <div class="flex items-center gap-3 mb-5">
+                        <span class="w-8 h-[1px] bg-white"></span>
+                        <h2 class="text-xs font-mono font-bold text-zinc-400 uppercase tracking-[0.35em] lang-text" data-id="TENTANG SAYA" data-en="ABOUT ME">TENTANG SAYA</h2>
+                    </div>
+
+                    <h3 class="text-3xl sm:text-4xl font-black text-white tracking-tight leading-tight mb-6 lang-text" data-id="Memadukan Logika Matematika &amp; Rekayasa Web Modern." data-en="Bridging Mathematical Logic &amp; Modern Web Engineering.">
+                        Memadukan Logika Matematika &amp; Rekayasa Web Modern.
+                    </h3>
+
+                    <p class="text-zinc-400 text-base sm:text-lg mb-8 leading-relaxed font-light lang-text"
+                       data-id="Web Developer yang bersemangat dan mahasiswa Sistem Informasi yang berpengalaman dalam administrasi IT serta pengelolaan website. Ahli dalam mengembangkan aset digital interaktif dengan memadukan keahlian pemrograman teknis dan fondasi analitis matematika yang kuat. Berdedikasi mengintegrasikan teknologi inovatif untuk menciptakan pengalaman digital yang efektif dan memikat."
+                       data-en="A passionate Web Developer and Information Systems student experienced in IT administration and website management. Adept at developing interactive digital assets, combining technical programming expertise with a strong analytical foundation in mathematics. Dedicated to integrating innovative technology to create highly effective and engaging digital experiences.">
+                        Web Developer yang bersemangat dan mahasiswa Sistem Informasi yang berpengalaman dalam administrasi IT serta pengelolaan website. Ahli dalam mengembangkan aset digital interaktif dengan memadukan keahlian pemrograman teknis dan fondasi analitis matematika yang kuat. Berdedikasi mengintegrasikan teknologi inovatif untuk menciptakan pengalaman digital yang efektif dan memikat.
+                    </p>
+
+                    <!-- Animated Stats Grid -->
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mt-10 pt-8 border-t border-zinc-800/80" id="stats-container">
+                        <div class="spotlight-card rounded-2xl p-4 text-center sm:text-left">
+                            <h4 class="text-3xl font-black text-white font-mono"><span class="counter" data-target="5">0</span>+</h4>
+                            <p class="text-[10px] font-mono uppercase tracking-widest text-zinc-500 mt-1.5 lang-text" data-id="PROYEK WEB" data-en="WEB PROJECTS">PROYEK WEB</p>
+                        </div>
+                        <div class="spotlight-card rounded-2xl p-4 text-center sm:text-left">
+                            <h4 class="text-3xl font-black text-white font-mono"><span class="counter" data-target="8">0</span>+</h4>
+                            <p class="text-[10px] font-mono uppercase tracking-widest text-zinc-500 mt-1.5 lang-text" data-id="PERAN &amp; KARIR" data-en="ROLES &amp; EXP">PERAN &amp; KARIR</p>
+                        </div>
+                        <div class="spotlight-card rounded-2xl p-4 text-center sm:text-left">
+                            <h4 class="text-3xl font-black text-white font-mono">3.66</h4>
+                            <p class="text-[10px] font-mono uppercase tracking-widest text-zinc-500 mt-1.5">CUM LAUDE GPA</p>
+                        </div>
+                        <div class="spotlight-card rounded-2xl p-4 text-center sm:text-left">
+                            <h4 class="text-3xl font-black text-white font-mono">C1</h4>
+                            <p class="text-[10px] font-mono uppercase tracking-widest text-zinc-500 mt-1.5">EF SET ENGLISH</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Column: Animated Hard Skills & Soft Skills -->
+                <div class="lg:col-span-5 space-y-10 reveal-right" style="transition-delay: 0.15s;">
+                    <!-- Hard Skills Card -->
+                    <div class="spotlight-card rounded-2xl p-7" id="skills-container">
+                        <h3 class="text-xs font-mono font-bold text-white mb-6 uppercase tracking-[0.25em] border-b border-zinc-800 pb-4 flex justify-between items-center">
+                            <span class="lang-text" data-id="KEAHLIAN TEKNIS" data-en="HARD SKILLS">KEAHLIAN TEKNIS</span>
+                            <span class="text-zinc-600 text-[10px]">04 CORE</span>
+                        </h3>
+                        <div class="space-y-6">
+                            <div>
+                                <div class="flex justify-between text-xs font-semibold mb-2">
+                                    <span class="text-zinc-200">Frontend (HTML, Tailwind, JS, Vue.js)</span>
+                                    <span class="font-mono text-zinc-400">92%</span>
+                                </div>
+                                <div class="w-full bg-zinc-900 h-1.5 rounded-full overflow-hidden">
+                                    <div class="skill-fill bg-white h-full rounded-full" data-width="92%"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="flex justify-between text-xs font-semibold mb-2">
+                                    <span class="text-zinc-200">Backend &amp; Cloud (Supabase, Cloudflare R2)</span>
+                                    <span class="font-mono text-zinc-400">85%</span>
+                                </div>
+                                <div class="w-full bg-zinc-900 h-1.5 rounded-full overflow-hidden">
+                                    <div class="skill-fill bg-white h-full rounded-full" data-width="85%"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="flex justify-between text-xs font-semibold mb-2">
+                                    <span class="text-zinc-200">Data Analysis (Spreadsheet &amp; RStudio)</span>
+                                    <span class="font-mono text-zinc-400">86%</span>
+                                </div>
+                                <div class="w-full bg-zinc-900 h-1.5 rounded-full overflow-hidden">
+                                    <div class="skill-fill bg-white h-full rounded-full" data-width="86%"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="flex justify-between text-xs font-semibold mb-2">
+                                    <span class="text-zinc-200">Mathematics Teaching &amp; EdTech</span>
+                                    <span class="font-mono text-zinc-400">96%</span>
+                                </div>
+                                <div class="w-full bg-zinc-900 h-1.5 rounded-full overflow-hidden">
+                                    <div class="skill-fill bg-white h-full rounded-full" data-width="96%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Soft Skills Interactive Matrix (From Latest CV) -->
+                    <div class="spotlight-card rounded-2xl p-7">
+                        <h3 class="text-xs font-mono font-bold text-white mb-5 uppercase tracking-[0.25em] border-b border-zinc-800 pb-4 flex justify-between items-center">
+                            <span class="lang-text" data-id="SOFT SKILLS" data-en="SOFT SKILLS">SOFT SKILLS</span>
+                            <span class="text-zinc-600 text-[10px]">INTERPERSONAL</span>
+                        </h3>
+                        <div class="flex flex-wrap gap-2.5">
+                            <span class="px-3.5 py-2 rounded-xl bg-zinc-900/90 border border-zinc-800 hover:border-white hover:text-white text-xs text-zinc-300 transition-all duration-300 lang-text" data-id="Kepemimpinan &amp; Public Speaking" data-en="Leadership &amp; Public Speaking">Kepemimpinan &amp; Public Speaking</span>
+                            <span class="px-3.5 py-2 rounded-xl bg-zinc-900/90 border border-zinc-800 hover:border-white hover:text-white text-xs text-zinc-300 transition-all duration-300 lang-text" data-id="Kerja Tim &amp; Kolaborasi" data-en="Teamwork &amp; Collaboration">Kerja Tim &amp; Kolaborasi</span>
+                            <span class="px-3.5 py-2 rounded-xl bg-zinc-900/90 border border-zinc-800 hover:border-white hover:text-white text-xs text-zinc-300 transition-all duration-300 lang-text" data-id="Pemecahan Masalah" data-en="Problem Solving">Pemecahan Masalah</span>
+                            <span class="px-3.5 py-2 rounded-xl bg-zinc-900/90 border border-zinc-800 hover:border-white hover:text-white text-xs text-zinc-300 transition-all duration-300 lang-text" data-id="Manajemen Tim" data-en="Team Management">Manajemen Tim</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =====================================================
+             03. PORTFOLIO PROJECTS SECTION (NEW FROM CV!)
+        ===================================================== -->
+        <section id="projects" class="relative w-full flex flex-col items-center justify-center px-6 py-28 lg:py-36 border-b border-zinc-900/60 overflow-hidden lg:pl-28 xl:pr-24">
+            <div class="bg-number-outline parallax-watermark" data-speed="0.16">03</div>
+
+            <div class="absolute bottom-10 left-10 flex-col hidden lg:flex z-20 reveal-up">
+                <span class="text-6xl font-black text-white tracking-tighter leading-none">03</span>
+                <div class="w-full h-1.5 bg-white mt-2 rounded-full"></div>
+            </div>
+
+            <div class="relative z-10 w-full max-w-6xl">
+                <!-- Header + Interactive Filter Controls -->
+                <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-14 reveal-up">
+                    <div>
+                        <div class="flex items-center gap-3 mb-4">
+                            <span class="w-8 h-[1px] bg-white"></span>
+                            <h2 class="text-xs font-mono font-bold text-zinc-400 uppercase tracking-[0.35em] lang-text" data-id="PROYEK PORTOFOLIO" data-en="FEATURED PROJECTS">PROYEK PORTOFOLIO</h2>
+                        </div>
+                        <h3 class="text-3xl sm:text-5xl font-black text-white tracking-tight lang-text" data-id="Karya Digital &amp; Sistem." data-en="Digital Works &amp; Systems.">Karya Digital &amp; Sistem.</h3>
+                    </div>
+
+                    <!-- Category Filters -->
+                    <div class="flex flex-wrap gap-2" id="project-filters">
+                        <button data-filter="all" class="filter-btn active-filter px-4 py-2 rounded-full border border-zinc-800 text-[10px] font-mono font-bold tracking-widest uppercase transition-all hover:border-white lang-text" data-id="SEMUA (5)" data-en="ALL (5)">SEMUA (5)</button>
+                        <button data-filter="company" class="filter-btn px-4 py-2 rounded-full border border-zinc-800 text-zinc-400 text-[10px] font-mono font-bold tracking-widest uppercase transition-all hover:border-white hover:text-white lang-text" data-id="PERUSAHAAN" data-en="COMPANY">PERUSAHAAN</button>
+                        <button data-filter="education" class="filter-btn px-4 py-2 rounded-full border border-zinc-800 text-zinc-400 text-[10px] font-mono font-bold tracking-widest uppercase transition-all hover:border-white hover:text-white lang-text" data-id="EDUKASI" data-en="EDUCATION">EDUKASI</button>
+                        <button data-filter="news" class="filter-btn px-4 py-2 rounded-full border border-zinc-800 text-zinc-400 text-[10px] font-mono font-bold tracking-widest uppercase transition-all hover:border-white hover:text-white lang-text" data-id="BERITA" data-en="NEWS">BERITA</button>
+                    </div>
+                </div>
+
+                <!-- 3D Tilt & Spotlight Project Cards Grid -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="projects-grid">
+
+                    <!-- Project 1: Channelnesia -->
+                    <article data-category="news" class="project-card-item tilt-card spotlight-card rounded-2xl p-7 flex flex-col justify-between reveal-flip">
+                        <div>
+                            <div class="flex items-center justify-between mb-5">
+                                <span class="px-3 py-1 rounded-full bg-zinc-900 border border-zinc-800 text-[10px] font-mono text-zinc-300 tracking-widest uppercase lang-text" data-id="PORTAL BERITA" data-en="NEWS PORTAL">PORTAL BERITA</span>
+                                <span class="text-[11px] font-mono text-zinc-500">SEP 2026</span>
+                            </div>
+                            <h4 class="text-xl font-black text-white mb-3 tracking-tight">Channelnesia</h4>
+                            <p class="text-zinc-400 text-sm leading-relaxed font-light mb-6 lang-text"
+                               data-id="Membangun dan mengoptimalkan portal berita digital responsif yang menjamin performa pengiriman konten tinggi, aksesibilitas pengguna mulus, serta kepatuhan SEO."
+                               data-en="Built and optimized a responsive digital news portal, ensuring high-performance content delivery, seamless user accessibility, and SEO compliance.">
+                                Membangun dan mengoptimalkan portal berita digital responsif yang menjamin performa pengiriman konten tinggi, aksesibilitas pengguna mulus, serta kepatuhan SEO.
+                            </p>
+                        </div>
+                        <div class="pt-4 border-t border-zinc-800/70 flex flex-wrap gap-1.5">
+                            <span class="px-2.5 py-1 rounded-md bg-zinc-900/90 text-[10px] font-mono text-zinc-300">HTML</span>
+                            <span class="px-2.5 py-1 rounded-md bg-zinc-900/90 text-[10px] font-mono text-zinc-300">Tailwind</span>
+                            <span class="px-2.5 py-1 rounded-md bg-zinc-900/90 text-[10px] font-mono text-zinc-300">JS</span>
+                            <span class="px-2.5 py-1 rounded-md bg-zinc-900/90 text-[10px] font-mono text-zinc-300">Supabase</span>
+                            <span class="px-2.5 py-1 rounded-md bg-zinc-900/90 text-[10px] font-mono text-zinc-300">Cloudflare R2</span>
+                        </div>
+                    </article>
+
+                    <!-- Project 2: Navazan Studio -->
+                    <article data-category="company" class="project-card-item tilt-card spotlight-card rounded-2xl p-7 flex flex-col justify-between reveal-flip" style="transition-delay: 0.08s;">
+                        <div>
+                            <div class="flex items-center justify-between mb-5">
+                                <span class="px-3 py-1 rounded-full bg-zinc-900 border border-zinc-800 text-[10px] font-mono text-zinc-300 tracking-widest uppercase lang-text" data-id="AGENSI TECH" data-en="TECH AGENCY">AGENSI TECH</span>
+                                <span class="text-[11px] font-mono text-zinc-500">AUG 2026</span>
+                            </div>
+                            <h4 class="text-xl font-black text-white mb-3 tracking-tight">Navazan Studio</h4>
+                            <p class="text-zinc-400 text-sm leading-relaxed font-light mb-6 lang-text"
+                               data-id="Mendirikan agensi teknologi yang menyediakan solusi pengembangan web kustom B2B dan B2C, berfokus pada desain responsif dan antarmuka pengguna modern."
+                               data-en="Founded a tech agency delivering custom B2B and B2C web development solutions, focusing on responsive design and modern user interfaces.">
+                                Mendirikan agensi teknologi yang menyediakan solusi pengembangan web kustom B2B dan B2C, berfokus pada desain responsif dan antarmuka pengguna modern.
+                            </p>
+                        </div>
+                        <div class="pt-4 border-t border-zinc-800/70 flex flex-wrap gap-1.5">
+                            <span class="px-2.5 py-1 rounded-md bg-zinc-900/90 text-[10px] font-mono text-zinc-300">HTML</span>
+                            <span class="px-2.5 py-1 rounded-md bg-zinc-900/90 text-[10px] font-mono text-zinc-300">Tailwind CSS</span>
+                            <span class="px-2.5 py-1 rounded-md bg-zinc-900/90 text-[10px] font-mono text-zinc-300">Vue.js</span>
+                        </div>
+                    </article>
+
+                    <!-- Project 3: Ozanmath.site -->
+                    <article data-category="education" class="project-card-item tilt-card spotlight-card rounded-2xl p-7 flex flex-col justify-between reveal-flip" style="transition-delay: 0.16s;">
+                        <div>
+                            <div class="flex items-center justify-between mb-5">
+                                <span class="px-3 py-1 rounded-full bg-zinc-900 border border-zinc-800 text-[10px] font-mono text-zinc-300 tracking-widest uppercase lang-text" data-id="EDUKASI 3D" data-en="3D EDTECH">EDUKASI 3D</span>
+                                <span class="text-[11px] font-mono text-zinc-500">AUG 2026</span>
+                            </div>
+                            <h4 class="text-xl font-black text-white mb-3 tracking-tight">Ozanmath.site</h4>
+                            <p class="text-zinc-400 text-sm leading-relaxed font-light mb-6 lang-text"
+                               data-id="Menciptakan platform pembelajaran matematika interaktif yang dilengkapi simulasi 3D, modul digital, dan materi edukatif yang menarik bagi siswa."
+                               data-en="Created an interactive mathematics learning platform featuring 3D simulations, digital modules, and engaging educational materials for students.">
+                                Menciptakan platform pembelajaran matematika interaktif yang dilengkapi simulasi 3D, modul digital, dan materi edukatif yang menarik bagi siswa.
+                            </p>
+                        </div>
+                        <div class="pt-4 border-t border-zinc-800/70 flex flex-wrap gap-1.5">
+                            <span class="px-2.5 py-1 rounded-md bg-zinc-900/90 text-[10px] font-mono text-zinc-300">HTML</span>
+                            <span class="px-2.5 py-1 rounded-md bg-zinc-900/90 text-[10px] font-mono text-zinc-300">Tailwind CSS</span>
+                            <span class="px-2.5 py-1 rounded-md bg-zinc-900/90 text-[10px] font-mono text-zinc-300">JavaScript</span>
+                            <span class="px-2.5 py-1 rounded-md bg-zinc-900/90 text-[10px] font-mono text-zinc-300">3D Simulation</span>
+                        </div>
+                    </article>
+
+                    <!-- Project 4: LSK Global Jaya Lingkungan -->
+                    <article data-category="company" class="project-card-item tilt-card spotlight-card rounded-2xl p-7 flex flex-col justify-between reveal-flip" style="transition-delay: 0.24s;">
+                        <div>
+                            <div class="flex items-center justify-between mb-5">
+                                <span class="px-3 py-1 rounded-full bg-zinc-900 border border-zinc-800 text-[10px] font-mono text-zinc-300 tracking-widest uppercase lang-text" data-id="SISTEM SERTIFIKASI" data-en="CERTIFICATION SYS">SISTEM SERTIFIKASI</span>
+                                <span class="text-[11px] font-mono text-zinc-500">MAR 2026</span>
+                            </div>
+                            <h4 class="text-xl font-black text-white mb-3 tracking-tight">LSK Global Jaya Lingkungan</h4>
+                            <p class="text-zinc-400 text-sm leading-relaxed font-light mb-6 lang-text"
+                               data-id="Merancang arsitektur sistem web terintegrasi yang memetakan alur kerja sertifikasi kompetensi secara end-to-end, mulai dari registrasi hingga penerbitan sertifikat."
+                               data-en="Architected an integrated web system mapping the end-to-end competency certification workflow, from user registration to certificate issuance.">
+                                Merancang arsitektur sistem web terintegrasi yang memetakan alur kerja sertifikasi kompetensi secara end-to-end, mulai dari registrasi hingga penerbitan sertifikat.
+                            </p>
+                        </div>
+                        <div class="pt-4 border-t border-zinc-800/70 flex flex-wrap gap-1.5">
+                            <span class="px-2.5 py-1 rounded-md bg-zinc-900/90 text-[10px] font-mono text-zinc-300">HTML</span>
+                            <span class="px-2.5 py-1 rounded-md bg-zinc-900/90 text-[10px] font-mono text-zinc-300">Tailwind CSS</span>
+                            <span class="px-2.5 py-1 rounded-md bg-zinc-900/90 text-[10px] font-mono text-zinc-300">JavaScript</span>
+                            <span class="px-2.5 py-1 rounded-md bg-zinc-900/90 text-[10px] font-mono text-zinc-300">Supabase</span>
+                        </div>
+                    </article>
+
+                    <!-- Project 5: LSP Lingkungan Hidup Nasional -->
+                    <article data-category="company" class="project-card-item tilt-card spotlight-card rounded-2xl p-7 flex flex-col justify-between md:col-span-2 lg:col-span-2 reveal-flip" style="transition-delay: 0.32s;">
+                        <div>
+                            <div class="flex items-center justify-between mb-5">
+                                <span class="px-3 py-1 rounded-full bg-zinc-900 border border-zinc-800 text-[10px] font-mono text-zinc-300 tracking-widest uppercase lang-text" data-id="PORTAL RESMI" data-en="OFFICIAL PORTAL">PORTAL RESMI</span>
+                                <span class="text-[11px] font-mono text-zinc-500">FEB 2026</span>
+                            </div>
+                            <h4 class="text-xl sm:text-2xl font-black text-white mb-3 tracking-tight">LSP Lingkungan Hidup Nasional</h4>
+                            <p class="text-zinc-400 text-sm leading-relaxed font-light mb-6 max-w-2xl lang-text"
+                               data-id="Mengembangkan dan mendeploy portal sertifikasi resmi untuk menyederhanakan pendaftaran peserta, pengunggahan dokumen asesmen, serta manajemen pengumuman organisasi secara real-time."
+                               data-en="Developed and deployed the official certification portal to streamline participant registration, document uploads, and organizational announcements.">
+                                Mengembangkan dan mendeploy portal sertifikasi resmi untuk menyederhanakan pendaftaran peserta, pengunggahan dokumen asesmen, serta manajemen pengumuman organisasi secara real-time.
+                            </p>
+                        </div>
+                        <div class="pt-4 border-t border-zinc-800/70 flex flex-wrap gap-1.5">
+                            <span class="px-2.5 py-1 rounded-md bg-zinc-900/90 text-[10px] font-mono text-zinc-300">HTML</span>
+                            <span class="px-2.5 py-1 rounded-md bg-zinc-900/90 text-[10px] font-mono text-zinc-300">Tailwind CSS</span>
+                            <span class="px-2.5 py-1 rounded-md bg-zinc-900/90 text-[10px] font-mono text-zinc-300">JavaScript</span>
+                            <span class="px-2.5 py-1 rounded-md bg-zinc-900/90 text-[10px] font-mono text-zinc-300">Supabase</span>
+                        </div>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <!-- =====================================================
+             04. EDUCATION SECTION (WITH SCROLL-FILLING SPINE)
+        ===================================================== -->
+        <section id="education" class="relative w-full flex items-center justify-center px-6 py-28 lg:py-36 border-b border-zinc-900/60 overflow-hidden lg:pl-28 xl:pr-24">
+            <div class="bg-number-outline parallax-watermark" data-speed="0.14">04</div>
+            
+            <div class="absolute bottom-10 left-10 flex-col hidden lg:flex z-20 reveal-up">
+                <span class="text-6xl font-black text-white tracking-tighter leading-none">04</span>
+                <div class="w-full h-1.5 bg-white mt-2 rounded-full"></div>
+            </div>
+
+            <div class="relative z-10 w-full max-w-6xl">
+                <div class="flex items-center gap-3 mb-4 reveal-up">
+                    <span class="w-8 h-[1px] bg-white"></span>
+                    <h2 class="text-xs font-mono font-bold text-zinc-400 uppercase tracking-[0.35em] lang-text" data-id="RIWAYAT PENDIDIKAN" data-en="EDUCATION LEVELS">RIWAYAT PENDIDIKAN</h2>
+                </div>
+                <h3 class="text-3xl sm:text-5xl font-black text-white tracking-tight mb-14 reveal-up lang-text" data-id="Fondasi Akademis." data-en="Academic Foundation.">Fondasi Akademis.</h3>
+
+                <!-- Scroll-Driven Laser Timeline -->
+                <div class="relative max-w-4xl pl-8 sm:pl-10 ml-2 timeline-wrapper">
+                    <!-- Static Background Track -->
+                    <div class="absolute left-0 top-2 bottom-2 w-[2px] bg-zinc-800/80 rounded-full"></div>
+                    <!-- Dynamic Scroll-Filled White Spine -->
+                    <div class="timeline-spine-fill absolute left-0 top-2 w-[2px] bg-white rounded-full"></div>
+
+                    <div class="space-y-10">
+                        <!-- Edu 1 -->
+                        <div class="relative spotlight-card rounded-2xl p-7 group reveal-up">
+                            <div class="absolute -left-[39px] sm:-left-[47px] top-8 w-3.5 h-3.5 bg-zinc-950 border-2 border-white rounded-full shadow-[0_0_12px_rgba(255,255,255,0.7)]"></div>
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2">
+                                <h4 class="text-white font-bold text-xl sm:text-2xl">Bachelor of Information Systems</h4>
+                                <span class="px-3 py-1 rounded-full bg-white text-black font-mono text-[10px] font-bold tracking-widest w-fit">2024 - PRESENT</span>
+                            </div>
+                            <p class="text-zinc-400 text-xs font-mono mb-4 uppercase tracking-widest">Universitas Terbuka</p>
+                            <p class="text-zinc-400 font-light text-sm sm:text-base leading-relaxed lang-text"
+                               data-id="Aktif mengembangkan keterampilan rekayasa perangkat lunak praktis dan telah berhasil membangun serta mendeploy lebih dari 5 proyek website untuk berbagai organisasi dan klien."
+                               data-en="Actively developing practical software engineering skills and have successfully built and deployed 5+ website projects for various organizations and clients.">
+                                Aktif mengembangkan keterampilan rekayasa perangkat lunak praktis dan telah berhasil membangun serta mendeploy lebih dari 5 proyek website untuk berbagai organisasi dan klien.
+                            </p>
+                        </div>
+
+                        <!-- Edu 2 -->
+                        <div class="relative spotlight-card rounded-2xl p-7 group reveal-up" style="transition-delay: 0.1s;">
+                            <div class="absolute -left-[39px] sm:-left-[47px] top-8 w-3.5 h-3.5 bg-zinc-950 border-2 border-zinc-500 group-hover:border-white rounded-full transition-colors"></div>
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2">
+                                <h4 class="text-white font-bold text-xl sm:text-2xl">Bachelor of Mathematics Education (S.Pd.)</h4>
+                                <span class="px-3 py-1 rounded-full border border-zinc-700 text-zinc-300 font-mono text-[10px] font-bold tracking-widest w-fit">2022 - 2025</span>
+                            </div>
+                            <p class="text-zinc-400 text-xs font-mono mb-4 uppercase tracking-widest">UIN Sunan Ampel Surabaya • GPA 3.66 (CUM LAUDE)</p>
+                            <p class="text-zinc-400 font-light text-sm sm:text-base leading-relaxed lang-text"
+                               data-id="Lulus dengan predikat Cum Laude dalam waktu 3,5 tahun dengan IPK 3.66, berspesialisasi dalam teknologi pendidikan dan pengembangan media pembelajaran interaktif."
+                               data-en="Graduated Cum Laude within 3.5 years with a GPA of 3.66, specializing in educational technology and the development of interactive learning media.">
+                                Lulus dengan predikat Cum Laude dalam waktu 3,5 tahun dengan IPK 3.66, berspesialisasi dalam teknologi pendidikan dan pengembangan media pembelajaran interaktif.
+                            </p>
+                        </div>
+
+                        <!-- Edu 3 -->
+                        <div class="relative spotlight-card rounded-2xl p-7 group reveal-up" style="transition-delay: 0.2s;">
+                            <div class="absolute -left-[39px] sm:-left-[47px] top-8 w-3.5 h-3.5 bg-zinc-950 border-2 border-zinc-500 group-hover:border-white rounded-full transition-colors"></div>
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2">
+                                <h4 class="text-white font-bold text-xl sm:text-2xl">Science (IPA)</h4>
+                                <span class="px-3 py-1 rounded-full border border-zinc-700 text-zinc-300 font-mono text-[10px] font-bold tracking-widest w-fit">2019 - 2022</span>
+                            </div>
+                            <p class="text-zinc-400 text-xs font-mono mb-4 uppercase tracking-widest">SMAN 15 Surabaya • SCORE 89.94</p>
+                            <p class="text-zinc-400 font-light text-sm sm:text-base leading-relaxed lang-text"
+                               data-id="Lulus dengan nilai akhir akademik gemilang 89.94. Berhasil lolos ujian masuk perguruan tinggi nasional (SBMPTN) pada program Pendidikan Matematika di UIN Sunan Ampel Surabaya."
+                               data-en="Graduated with an excellent final academic score of 89.94. Successfully passed the SBMPTN (National University Entrance Exam) to pursue the Mathematics Education program at UIN Sunan Ampel Surabaya.">
+                                Lulus dengan nilai akhir akademik gemilang 89.94. Berhasil lolos ujian masuk perguruan tinggi nasional (SBMPTN) pada program Pendidikan Matematika di UIN Sunan Ampel Surabaya.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =====================================================
+             05. WORK EXPERIENCE, ORGANIZATION & SPEAKING
+        ===================================================== -->
+        <section id="experience" class="relative w-full flex flex-col items-center justify-center px-6 py-28 lg:py-36 border-b border-zinc-900/60 overflow-hidden lg:pl-28 xl:pr-24">
+            <div class="bg-number-outline parallax-watermark" data-speed="0.13">05</div>
+            
+            <div class="absolute bottom-10 left-10 flex-col hidden lg:flex z-20 reveal-up">
+                <span class="text-6xl font-black text-white tracking-tighter leading-none">05</span>
+                <div class="w-full h-1.5 bg-white mt-2 rounded-full"></div>
+            </div>
+
+            <div class="relative z-10 w-full max-w-6xl">
+                <!-- Work Experience Header + Filter Tabs -->
+                <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-14 reveal-up">
+                    <div>
+                        <div class="flex items-center gap-3 mb-4">
+                            <span class="w-8 h-[1px] bg-white"></span>
+                            <h2 class="text-xs font-mono font-bold text-zinc-400 uppercase tracking-[0.35em] lang-text" data-id="PENGALAMAN KERJA &amp; MAGANG" data-en="WORK EXPERIENCE / INTERNSHIP">PENGALAMAN KERJA &amp; MAGANG</h2>
+                        </div>
+                        <h3 class="text-3xl sm:text-5xl font-black text-white tracking-tight lang-text" data-id="Jejak Profesional." data-en="Professional Journey.">Jejak Profesional.</h3>
+                    </div>
+
+                    <!-- Experience Track Filter -->
+                    <div class="flex flex-wrap gap-2" id="exp-filters">
+                        <button data-exp-filter="all" class="filter-btn active-filter px-4 py-2 rounded-full border border-zinc-800 text-[10px] font-mono font-bold tracking-widest uppercase transition-all hover:border-white lang-text" data-id="SEMUA (8)" data-en="ALL (8)">SEMUA (8)</button>
+                        <button data-exp-filter="tech" class="filter-btn px-4 py-2 rounded-full border border-zinc-800 text-zinc-400 text-[10px] font-mono font-bold tracking-widest uppercase transition-all hover:border-white hover:text-white">TECH &amp; IT</button>
+                        <button data-exp-filter="media" class="filter-btn px-4 py-2 rounded-full border border-zinc-800 text-zinc-400 text-[10px] font-mono font-bold tracking-widest uppercase transition-all hover:border-white hover:text-white">MEDIA</button>
+                        <button data-exp-filter="edu" class="filter-btn px-4 py-2 rounded-full border border-zinc-800 text-zinc-400 text-[10px] font-mono font-bold tracking-widest uppercase transition-all hover:border-white hover:text-white lang-text" data-id="EDUKASI" data-en="EDUCATION">EDUKASI</button>
+                    </div>
+                </div>
+
+                <!-- Work Experience Scroll-Driven Timeline (All 8 Roles from CV) -->
+                <div class="relative max-w-5xl pl-8 sm:pl-10 ml-2 mb-24 timeline-wrapper">
+                    <div class="absolute left-0 top-2 bottom-2 w-[2px] bg-zinc-800/80 rounded-full"></div>
+                    <div class="timeline-spine-fill absolute left-0 top-2 w-[2px] bg-white rounded-full"></div>
+
+                    <div class="space-y-6" id="exp-list">
+                        <!-- Exp 1 -->
+                        <div data-exp-cat="tech media" class="exp-item relative spotlight-card rounded-2xl p-6 sm:p-7 reveal-right">
+                            <div class="absolute -left-[39px] sm:-left-[47px] top-7 w-3 h-3 bg-white rounded-full shadow-[0_0_10px_#fff]"></div>
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2">
+                                <h4 class="text-white font-bold text-lg sm:text-xl">Website Administrator &amp; IT Specialist</h4>
+                                <span class="text-[10px] font-mono px-3 py-1 rounded-full bg-white text-black font-bold tracking-widest w-fit">SEP 2026 - PRESENT</span>
+                            </div>
+                            <p class="text-zinc-400 text-xs font-mono uppercase tracking-wider mb-3">Media Channelnesia (PT. Media Global Independen) • Surabaya</p>
+                            <ul class="text-zinc-400 text-sm font-light space-y-1.5 list-disc list-inside">
+                                <li class="lang-text" data-id="Mengelola, memelihara, dan mengoptimalkan portal berita resmi untuk performa tinggi dan aksesibilitas pengguna." data-en="Manage, maintain, and optimize the official news portal website to ensure high performance and user accessibility.">Mengelola, memelihara, dan mengoptimalkan portal berita resmi untuk performa tinggi dan aksesibilitas pengguna.</li>
+                                <li class="lang-text" data-id="Mengawasi operasi IT internal, menangani troubleshooting teknis, mengelola aset digital, serta mengoordinasikan publikasi &amp; strategi media sosial." data-en="Oversee internal IT operations, troubleshoot technical issues, manage digital assets, and coordinate digital publication &amp; social media strategies.">Mengawasi operasi IT internal, menangani troubleshooting teknis, mengelola aset digital, serta mengoordinasikan publikasi &amp; strategi media sosial.</li>
+                            </ul>
+                        </div>
+
+                        <!-- Exp 2 -->
+                        <div data-exp-cat="tech" class="exp-item relative spotlight-card rounded-2xl p-6 sm:p-7 reveal-right">
+                            <div class="absolute -left-[39px] sm:-left-[47px] top-7 w-3 h-3 bg-white rounded-full shadow-[0_0_10px_#fff]"></div>
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2">
+                                <h4 class="text-white font-bold text-lg sm:text-xl">IT Systems Analyst</h4>
+                                <span class="text-[10px] font-mono px-3 py-1 rounded-full bg-white text-black font-bold tracking-widest w-fit">MAR 2026 - PRESENT</span>
+                            </div>
+                            <p class="text-zinc-400 text-xs font-mono uppercase tracking-wider mb-3">LSK Global Jaya Lingkungan • Surabaya</p>
+                            <ul class="text-zinc-400 text-sm font-light space-y-1.5 list-disc list-inside">
+                                <li class="lang-text" data-id="Merancang dan memetakan alur kerja digital end-to-end proses sertifikasi kompetensi (registrasi, pembayaran, asesmen, hingga penerbitan sertifikat)." data-en="Designed and mapped the end-to-end digital workflow for competency certification (registration, payment processing, assessment, and certificate issuance).">Merancang dan memetakan alur kerja digital end-to-end proses sertifikasi kompetensi (registrasi, pembayaran, asesmen, hingga penerbitan sertifikat).</li>
+                                <li class="lang-text" data-id="Mentransformasi prosedur administrasi manual menjadi sistem digital terintegrasi serta merancang logika sistem &amp; struktur database yang aman." data-en="Transformed manual administrative procedures into an integrated digital system and architected secure system logic &amp; database structure.">Mentransformasi prosedur administrasi manual menjadi sistem digital terintegrasi serta merancang logika sistem &amp; struktur database yang aman.</li>
+                            </ul>
+                        </div>
+
+                        <!-- Exp 3 -->
+                        <div data-exp-cat="tech" class="exp-item relative spotlight-card rounded-2xl p-6 sm:p-7 reveal-right">
+                            <div class="absolute -left-[39px] sm:-left-[47px] top-7 w-3 h-3 bg-white rounded-full shadow-[0_0_10px_#fff]"></div>
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2">
+                                <h4 class="text-white font-bold text-lg sm:text-xl">Web Developer</h4>
+                                <span class="text-[10px] font-mono px-3 py-1 rounded-full bg-white text-black font-bold tracking-widest w-fit">FEB 2026 - PRESENT</span>
+                            </div>
+                            <p class="text-zinc-400 text-xs font-mono uppercase tracking-wider mb-3">Lembaga Sertifikasi Profesi (LSP) Lingkungan Hidup Nasional • Surabaya</p>
+                            <ul class="text-zinc-400 text-sm font-light space-y-1.5 list-disc list-inside">
+                                <li class="lang-text" data-id="Mengelola dan memelihara website resmi organisasi, memperbarui informasi sertifikasi, pengumuman, serta konten pendaftaran peserta." data-en="Manage and maintain the organization's official website, updating certification information, announcements, and participant registration content.">Mengelola dan memelihara website resmi organisasi, memperbarui informasi sertifikasi, pengumuman, serta konten pendaftaran peserta.</li>
+                            </ul>
+                        </div>
+
+                        <!-- Exp 4 (NEW FROM CV) -->
+                        <div data-exp-cat="media" class="exp-item relative spotlight-card rounded-2xl p-6 sm:p-7 reveal-right">
+                            <div class="absolute -left-[39px] sm:-left-[47px] top-7 w-3 h-3 bg-zinc-950 border-2 border-zinc-400 rounded-full"></div>
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2">
+                                <h4 class="text-white font-bold text-lg sm:text-xl">Managing Editor</h4>
+                                <span class="text-[10px] font-mono px-3 py-1 rounded-full border border-zinc-700 text-zinc-300 font-bold tracking-widest w-fit">2025 - PRESENT</span>
+                            </div>
+                            <p class="text-zinc-400 text-xs font-mono uppercase tracking-wider mb-3">Media Channelnesia (PT. Media Global Independen) • Surabaya</p>
+                            <ul class="text-zinc-400 text-sm font-light space-y-1.5 list-disc list-inside">
+                                <li class="lang-text" data-id="Mengarahkan alur kerja editorial end-to-end guna memastikan publikasi berita digital yang akurat, berkualitas tinggi, dan tepat waktu." data-en="Directed the end-to-end editorial workflow, ensuring high-quality, accurate, and timely publication of digital news content.">Mengarahkan alur kerja editorial end-to-end guna memastikan publikasi berita digital yang akurat, berkualitas tinggi, dan tepat waktu.</li>
+                                <li class="lang-text" data-id="Mengembangkan serta mengeksekusi strategi konten di portal web resmi dan media sosial untuk meningkatkan jumlah pembaca dan engagement." data-en="Developed and executed content strategies across the official web portal and social media platforms to increase readership and engagement.">Mengembangkan serta mengeksekusi strategi konten di portal web resmi dan media sosial untuk meningkatkan jumlah pembaca dan engagement.</li>
+                            </ul>
+                        </div>
+
+                        <!-- Exp 5 -->
+                        <div data-exp-cat="edu" class="exp-item relative spotlight-card rounded-2xl p-6 sm:p-7 reveal-right">
+                            <div class="absolute -left-[39px] sm:-left-[47px] top-7 w-3 h-3 bg-zinc-950 border-2 border-zinc-400 rounded-full"></div>
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2">
+                                <h4 class="text-white font-bold text-lg sm:text-xl lang-text" data-id="Tutor Matematika Freelance" data-en="Freelance Mathematics Tutor">Tutor Matematika Freelance</h4>
+                                <span class="text-[10px] font-mono px-3 py-1 rounded-full border border-zinc-700 text-zinc-300 font-bold tracking-widest w-fit">2025 - PRESENT</span>
+                            </div>
+                            <p class="text-zinc-400 text-xs font-mono uppercase tracking-wider mb-3">Private Tutoring • Sidoarjo</p>
+                            <p class="text-zinc-400 text-sm font-light lang-text"
+                               data-id="Memberikan bimbingan privat matematika one-on-one untuk siswa SMP dan SMA dengan metode pengajaran yang adaptif sesuai kebutuhan dan progres siswa."
+                               data-en="Provide one-on-one mathematics tutoring for middle and high school students, explaining concepts clearly and adapting teaching methods to learning needs.">
+                                Memberikan bimbingan privat matematika one-on-one untuk siswa SMP dan SMA dengan metode pengajaran yang adaptif sesuai kebutuhan dan progres siswa.
+                            </p>
+                        </div>
+
+                        <!-- Exp 6 -->
+                        <div data-exp-cat="edu" class="exp-item relative spotlight-card rounded-2xl p-6 sm:p-7 reveal-right">
+                            <div class="absolute -left-[39px] sm:-left-[47px] top-7 w-3 h-3 bg-zinc-950 border-2 border-zinc-600 rounded-full"></div>
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2">
+                                <h4 class="text-white font-bold text-lg sm:text-xl">Student Mobility (MBKM International)</h4>
+                                <span class="text-[10px] font-mono px-3 py-1 rounded-full border border-zinc-800 text-zinc-400 font-bold tracking-widest w-fit">JAN - MAR 2025</span>
+                            </div>
+                            <p class="text-zinc-400 text-xs font-mono uppercase tracking-wider mb-3">Sekolah Indonesia Kuala Lumpur (KBRI) • Malaysia</p>
+                            <p class="text-zinc-400 text-sm font-light lang-text"
+                               data-id="Terpilih sebagai delegasi internasional di Sekolah Indonesia Kuala Lumpur di bawah naungan KBRI, bertugas sebagai pengajar matematika lintas jenjang kelas."
+                               data-en="Selected as an International delegate at Sekolah Indonesia Kuala Lumpur under the Embassy of the Republic of Indonesia (KBRI), teaching mathematics across multiple grade levels.">
+                                Terpilih sebagai delegasi internasional di Sekolah Indonesia Kuala Lumpur di bawah naungan KBRI, bertugas sebagai pengajar matematika lintas jenjang kelas.
+                            </p>
+                        </div>
+
+                        <!-- Exp 7 (NEW FROM CV) -->
+                        <div data-exp-cat="edu" class="exp-item relative spotlight-card rounded-2xl p-6 sm:p-7 reveal-right">
+                            <div class="absolute -left-[39px] sm:-left-[47px] top-7 w-3 h-3 bg-zinc-950 border-2 border-zinc-600 rounded-full"></div>
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2">
+                                <h4 class="text-white font-bold text-lg sm:text-xl lang-text" data-id="Praktik Pengalaman Lapangan (PPL)" data-en="School Field Practice">Praktik Pengalaman Lapangan (PPL)</h4>
+                                <span class="text-[10px] font-mono px-3 py-1 rounded-full border border-zinc-800 text-zinc-400 font-bold tracking-widest w-fit">SEP 2024</span>
+                            </div>
+                            <p class="text-zinc-400 text-xs font-mono uppercase tracking-wider mb-3">MTsN 3 Sidoarjo • Sidoarjo</p>
+                            <p class="text-zinc-400 text-sm font-light lang-text"
+                               data-id="Melakukan observasi budaya sekolah, struktur organisasi, aktivitas pembelajaran, serta menganalisis kompetensi pedagogik guru dan keterlibatan belajar siswa."
+                               data-en="Conducted observations of school culture, organizational structure, and learning activities; analyzed teachers' pedagogical competencies and student engagement.">
+                                Melakukan observasi budaya sekolah, struktur organisasi, aktivitas pembelajaran, serta menganalisis kompetensi pedagogik guru dan keterlibatan belajar siswa.
+                            </p>
+                        </div>
+
+                        <!-- Exp 8 (NEW FROM CV) -->
+                        <div data-exp-cat="edu" class="exp-item relative spotlight-card rounded-2xl p-6 sm:p-7 reveal-right">
+                            <div class="absolute -left-[39px] sm:-left-[47px] top-7 w-3 h-3 bg-zinc-950 border-2 border-zinc-600 rounded-full"></div>
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2">
+                                <h4 class="text-white font-bold text-lg sm:text-xl">Tutor — Play and Study Mathematics (Playstic)</h4>
+                                <span class="text-[10px] font-mono px-3 py-1 rounded-full border border-zinc-800 text-zinc-400 font-bold tracking-widest w-fit">AUG 2024</span>
+                            </div>
+                            <p class="text-zinc-400 text-xs font-mono uppercase tracking-wider mb-3">Playstic • Surabaya</p>
+                            <p class="text-zinc-400 text-sm font-light lang-text"
+                               data-id="Mengajar matematika dengan pendekatan interaktif bagi siswa SMA serta merancang materi pembelajaran dan latihan soal yang disesuaikan dengan kebutuhan siswa."
+                               data-en="Taught mathematics with an interactive approach for high school students and designed learning materials and practice exercises tailored to students' needs.">
+                                Mengajar matematika dengan pendekatan interaktif bagi siswa SMA serta merancang materi pembelajaran dan latihan soal yang disesuaikan dengan kebutuhan siswa.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Organization & Speaking 2-Column Spotlight Grid -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    
+                    <!-- Organizational Experiences (Updated with GDGoC IPB & Batch 2 GSA) -->
+                    <div class="spotlight-card rounded-2xl p-8 reveal-up">
+                        <h3 class="text-xs font-mono font-bold text-white mb-7 uppercase tracking-[0.25em] border-b border-zinc-800 pb-4 flex justify-between items-center">
+                            <span class="lang-text" data-id="PENGALAMAN ORGANISASI" data-en="ORGANIZATIONAL EXPERIENCES">PENGALAMAN ORGANISASI</span>
+                            <span class="text-zinc-500 text-[10px]">05 ROLES</span>
+                        </h3>
+                        <div class="space-y-6">
+                            <div class="group">
+                                <div class="flex justify-between items-start gap-2">
+                                    <h4 class="text-white font-bold text-sm sm:text-base group-hover:translate-x-1 transition-transform">Active Member — GDGoC IPB University</h4>
+                                    <span class="text-[10px] font-mono text-zinc-400 shrink-0">2026 - PRESENT</span>
+                                </div>
+                                <p class="text-xs text-zinc-500 mt-1 lang-text" data-id="Google Developer Groups on Campus • Bootcamp intensif, kompetisi teknologi, &amp; kolaborasi developer." data-en="Google Developer Groups on Campus • Intensive tech bootcamps, competitions, &amp; developer collaboration.">Google Developer Groups on Campus • Bootcamp intensif, kompetisi teknologi, &amp; kolaborasi developer.</p>
+                            </div>
+                            <div class="group">
+                                <div class="flex justify-between items-start gap-2">
+                                    <h4 class="text-white font-bold text-sm sm:text-base group-hover:translate-x-1 transition-transform">Google Student Ambassador (Batch 2)</h4>
+                                    <span class="text-[10px] font-mono text-zinc-400 shrink-0">2026 - PRESENT</span>
+                                </div>
+                                <p class="text-xs text-zinc-500 mt-1 lang-text" data-id="Universitas Terbuka • Perwakilan resmi Google, mengoordinasi workshop AI &amp; literasi digital." data-en="Universitas Terbuka • Official Google representative, organizing AI workshops &amp; digital literacy events.">Universitas Terbuka • Perwakilan resmi Google, mengoordinasi workshop AI &amp; literasi digital.</p>
+                            </div>
+                            <div class="group">
+                                <div class="flex justify-between items-start gap-2">
+                                    <h4 class="text-white font-bold text-sm sm:text-base group-hover:translate-x-1 transition-transform">Member — Mathematics Education Student Assoc.</h4>
+                                    <span class="text-[10px] font-mono text-zinc-500 shrink-0">2023 - 2024</span>
+                                </div>
+                                <p class="text-xs text-zinc-500 mt-1">UIN Sunan Ampel Surabaya</p>
+                            </div>
+                            <div class="group">
+                                <div class="flex justify-between items-start gap-2">
+                                    <h4 class="text-white font-bold text-sm sm:text-base group-hover:translate-x-1 transition-transform">Chairman — Seminar Nasional Pendidikan</h4>
+                                    <span class="text-[10px] font-mono text-zinc-500 shrink-0">JAN 2023</span>
+                                </div>
+                                <p class="text-xs text-zinc-500 mt-1">UIN Sunan Ampel Surabaya</p>
+                            </div>
+                            <div class="group">
+                                <div class="flex justify-between items-start gap-2">
+                                    <h4 class="text-white font-bold text-sm sm:text-base group-hover:translate-x-1 transition-transform">President — Islamic Spiritual Org. (SKI)</h4>
+                                    <span class="text-[10px] font-mono text-zinc-500 shrink-0">2021 - 2022</span>
+                                </div>
+                                <p class="text-xs text-zinc-500 mt-1">SMAN 15 Surabaya</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Speaking Engagements -->
+                    <div class="spotlight-card rounded-2xl p-8 reveal-up" style="transition-delay: 0.15s;">
+                        <h3 class="text-xs font-mono font-bold text-white mb-7 uppercase tracking-[0.25em] border-b border-zinc-800 pb-4 flex justify-between items-center">
+                            <span class="lang-text" data-id="PEMBICARA &amp; FASILITATOR" data-en="SPEAKER &amp; FACILITATOR">PEMBICARA &amp; FASILITATOR</span>
+                            <span class="text-zinc-500 text-[10px]">WORKSHOPS</span>
+                        </h3>
+                        <div class="space-y-6">
+                            <div class="p-4 rounded-xl bg-zinc-900/60 border border-zinc-800/80 hover:border-zinc-600 transition-colors">
+                                <span class="inline-block text-[10px] font-mono text-black bg-white px-2.5 py-0.5 rounded-full font-bold mb-2 uppercase tracking-widest">NOV 2026</span>
+                                <p class="text-zinc-100 font-semibold text-sm leading-relaxed">"Next-Gen Talents: Building a Professional Web Portfolio using Gemini"</p>
+                            </div>
+                            <div class="p-4 rounded-xl bg-zinc-900/60 border border-zinc-800/80 hover:border-zinc-600 transition-colors">
+                                <span class="inline-block text-[10px] font-mono text-zinc-300 border border-zinc-700 px-2.5 py-0.5 rounded-full mb-2 uppercase tracking-widest">OCT 2026</span>
+                                <p class="text-zinc-200 font-semibold text-sm leading-relaxed">"Hack Tugas Kuliah: Maksimalkan Efektifitas Pemahaman Materi Kuliah Melalui Tugas dengan Gemini"</p>
+                            </div>
+                            <div class="p-4 rounded-xl bg-zinc-900/60 border border-zinc-800/80 hover:border-zinc-600 transition-colors">
+                                <span class="inline-block text-[10px] font-mono text-zinc-300 border border-zinc-700 px-2.5 py-0.5 rounded-full mb-2 uppercase tracking-widest">OCT 2026</span>
+                                <p class="text-zinc-200 font-semibold text-sm leading-relaxed">"One Day Sempro Hack: Workshop Gemini untuk Proposal Skripsi Bareng Google Student Ambassador"</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =====================================================
+             06. ACHIEVEMENTS & PUBLICATIONS SECTION
+        ===================================================== -->
+        <section id="achievement" class="relative w-full flex flex-col items-center justify-center px-6 py-28 lg:py-36 border-b border-zinc-900/60 overflow-hidden lg:pl-28 xl:pr-24">
+            <div class="bg-number-outline parallax-watermark" data-speed="0.15">06</div>
+            
+            <div class="absolute bottom-10 left-10 flex-col hidden lg:flex z-20 reveal-up">
+                <span class="text-6xl font-black text-white tracking-tighter leading-none">06</span>
+                <div class="w-full h-1.5 bg-white mt-2 rounded-full"></div>
+            </div>
+
+            <div class="relative z-10 w-full max-w-6xl grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14">
+                
+                <!-- Awards & Certificates (7 cols) -->
+                <div class="lg:col-span-7 reveal-flip">
+                    <div class="flex items-center gap-3 mb-4">
+                        <span class="w-8 h-[1px] bg-white"></span>
+                        <h2 class="text-xs font-mono font-bold text-zinc-400 uppercase tracking-[0.35em] lang-text" data-id="PENGHARGAAN &amp; SERTIFIKASI" data-en="ACHIEVEMENTS &amp; CERTIFICATES">PENGHARGAAN &amp; SERTIFIKASI</h2>
+                    </div>
+                    <h3 class="text-3xl sm:text-4xl font-black text-white tracking-tight mb-8 lang-text" data-id="Rekognisi &amp; Kompetensi." data-en="Recognition &amp; Credentials.">Rekognisi &amp; Kompetensi.</h3>
+
+                    <div class="space-y-3">
+                        <div class="spotlight-card rounded-xl px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 group">
+                            <div>
+                                <p class="text-white font-semibold text-sm sm:text-base group-hover:translate-x-1 transition-transform">EF SET English Certificate</p>
+                                <p class="text-xs font-mono text-zinc-400 mt-0.5">Level: C1 Advanced • Score: 65/100</p>
+                            </div>
+                            <span class="text-[11px] font-mono text-zinc-500 uppercase tracking-widest shrink-0">OCT 2026</span>
+                        </div>
+
+                        <div class="spotlight-card rounded-xl px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 group">
+                            <div>
+                                <p class="text-white font-semibold text-sm sm:text-base group-hover:translate-x-1 transition-transform">Certificate of Professional</p>
+                                <p class="text-xs font-mono text-zinc-400 mt-0.5">Skill Sales, Business Development &amp; Customer Service</p>
+                            </div>
+                            <span class="text-[11px] font-mono text-zinc-500 uppercase tracking-widest shrink-0">SEP 2026</span>
+                        </div>
+
+                        <div class="spotlight-card rounded-xl px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 group">
+                            <div>
+                                <p class="text-white font-semibold text-sm sm:text-base group-hover:translate-x-1 transition-transform">Certificate of Skill Specialization</p>
+                                <p class="text-xs font-mono text-zinc-400 mt-0.5">Website Development</p>
+                            </div>
+                            <span class="text-[11px] font-mono text-zinc-500 uppercase tracking-widest shrink-0">AUG 2026</span>
+                        </div>
+
+                        <div class="spotlight-card rounded-xl px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 group">
+                            <div>
+                                <p class="text-white font-semibold text-sm sm:text-base group-hover:translate-x-1 transition-transform">Gold Medalist — Pekan Olimpiade Pelajar</p>
+                                <p class="text-xs font-mono text-zinc-400 mt-0.5">University Student Level • Mathematics</p>
+                            </div>
+                            <span class="text-[11px] font-mono text-zinc-500 uppercase tracking-widest shrink-0">DEC 2025</span>
+                        </div>
+
+                        <div class="spotlight-card rounded-xl px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 group">
+                            <div>
+                                <p class="text-white font-semibold text-sm sm:text-base group-hover:translate-x-1 transition-transform">Gold Medalist — Kejuaraan Sains Nasional Akhir Tahun</p>
+                                <p class="text-xs font-mono text-zinc-400 mt-0.5">University Student Level • Mathematics</p>
+                            </div>
+                            <span class="text-[11px] font-mono text-zinc-500 uppercase tracking-widest shrink-0">AUG 2025</span>
+                        </div>
+
+                        <div class="spotlight-card rounded-xl px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 group">
+                            <div>
+                                <p class="text-white font-semibold text-sm sm:text-base group-hover:translate-x-1 transition-transform">Microsoft Word Associate Certification International</p>
+                                <p class="text-xs font-mono text-zinc-400 mt-0.5">Score: 884/1000</p>
+                            </div>
+                            <span class="text-[11px] font-mono text-zinc-500 uppercase tracking-widest shrink-0">AUG 2024</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Scientific Publication Card (5 cols) -->
+                <div class="lg:col-span-5 flex flex-col justify-start reveal-flip" style="transition-delay: 0.2s;">
+                    <div class="flex items-center gap-3 mb-4">
+                        <span class="w-8 h-[1px] bg-white"></span>
+                        <h2 class="text-xs font-mono font-bold text-zinc-400 uppercase tracking-[0.35em] lang-text" data-id="PUBLIKASI ILMIAH" data-en="PUBLICATIONS">PUBLIKASI ILMIAH</h2>
+                    </div>
+                    <h3 class="text-3xl sm:text-4xl font-black text-white tracking-tight mb-8 lang-text" data-id="Riset Terindeks." data-en="Indexed Research.">Riset Terindeks.</h3>
+
+                    <div class="tilt-card spotlight-card rounded-2xl p-8 flex flex-col justify-between h-full">
+                        <div>
+                            <div class="flex items-center justify-between gap-3 mb-6">
+                                <span class="px-3 py-1 rounded-full bg-white text-black font-mono text-[10px] font-bold tracking-widest">SINTA 3</span>
+                                <span class="text-xs font-mono text-zinc-500">VOL. 11(2) • 2026</span>
+                            </div>
+
+                            <h4 class="text-lg sm:text-xl font-bold text-white leading-snug mb-4">
+                                The Effectiveness of Microsite-Based Learning Media to Enhance Students' Understanding of Matrix Concepts at Sekolah Indonesia Kuala Lumpur
+                            </h4>
+
+                            <p class="text-zinc-400 text-xs sm:text-sm font-light italic leading-relaxed mb-6">
+                                Afandi, F. P., Sadieda, L. U., &amp; Mariani, D. (2026). Mathline: Jurnal Matematika dan Pendidikan Matematika, 11(2).
+                            </p>
+                        </div>
+
+                        <div class="pt-5 border-t border-zinc-800/80">
+                            <a href="https://doi.org/10.31943/mathline.v11i2.1032" target="_blank" rel="noopener noreferrer" data-magnetic class="magnetic-el inline-flex items-center gap-2.5 text-xs font-mono font-bold tracking-widest text-white hover:text-zinc-300 transition-colors uppercase">
+                                <span class="lang-text" data-id="BUKA ARTIKEL DOI" data-en="VIEW DOI ARTICLE">BUKA ARTIKEL DOI</span>
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =====================================================
+             07. CONTACT SECTION
+        ===================================================== -->
+        <section id="contact" class="relative w-full flex flex-col items-center justify-center px-6 py-28 lg:py-36 overflow-hidden lg:pl-28 xl:pr-24">
+            <div class="bg-number-outline parallax-watermark" data-speed="0.14">07</div>
+            
+            <div class="absolute bottom-10 left-10 flex-col hidden lg:flex z-20 reveal-up">
+                <span class="text-6xl font-black text-white tracking-tighter leading-none">07</span>
+                <div class="w-full h-1.5 bg-white mt-2 rounded-full"></div>
+            </div>
+
+            <div class="relative z-10 w-full max-w-6xl grid grid-cols-1 lg:grid-cols-2 gap-16 items-start">
+                
+                <!-- Left Contact Details with One-Click Copy -->
+                <div class="reveal-scale">
+                    <div class="flex items-center gap-3 mb-4">
+                        <span class="w-8 h-[1px] bg-white"></span>
+                        <span class="text-xs font-mono font-bold text-zinc-400 uppercase tracking-[0.35em] lang-text" data-id="MULAI KOLABORASI" data-en="START A COLLABORATION">MULAI KOLABORASI</span>
+                    </div>
+                    <h2 class="text-4xl sm:text-5xl lg:text-6xl font-black text-white mb-6 uppercase tracking-tighter lang-text" data-id="MARI TERHUBUNG." data-en="LET'S CONNECT.">MARI TERHUBUNG.</h2>
+                    <p class="text-zinc-400 mb-10 text-base sm:text-lg font-light leading-relaxed lang-text"
+                       data-id="Terbuka untuk diskusi pengembangan website, analisis sistem IT, kolaborasi proyek kreatif, maupun bimbingan matematika."
+                       data-en="Open for website development discussions, IT systems analysis, creative project collaborations, and mathematics tutoring.">
+                        Terbuka untuk diskusi pengembangan website, analisis sistem IT, kolaborasi proyek kreatif, maupun bimbingan matematika.
+                    </p>
+
+                    <div class="space-y-4">
+                        <!-- Phone Copy Card -->
+                        <button type="button" onclick="copyToClipboard('08888017484', 'Nomor telepon berhasil disalin!', 'Phone number copied!')" class="w-full spotlight-card rounded-2xl p-4 flex items-center justify-between gap-4 text-left group">
+                            <div class="flex items-center gap-4">
+                                <span class="w-11 h-11 rounded-xl border border-zinc-800 bg-zinc-900 flex items-center justify-center text-zinc-400 group-hover:text-white group-hover:border-white transition-colors">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"></path></svg>
+                                </span>
+                                <div>
+                                    <p class="text-[10px] font-mono text-zinc-500 uppercase tracking-widest">PHONE / WHATSAPP</p>
+                                    <p class="text-white font-mono tracking-wider text-sm mt-0.5">0888-8017-484</p>
+                                </div>
+                            </div>
+                            <span class="text-[10px] font-mono text-zinc-500 group-hover:text-white transition-colors uppercase px-2.5 py-1 rounded-md border border-zinc-800">COPY</span>
+                        </button>
+
+                        <!-- Email Copy Card -->
+                        <button type="button" onclick="copyToClipboard('fznptr15@gmail.com', 'Email berhasil disalin!', 'Email copied!')" class="w-full spotlight-card rounded-2xl p-4 flex items-center justify-between gap-4 text-left group">
+                            <div class="flex items-center gap-4">
+                                <span class="w-11 h-11 rounded-xl border border-zinc-800 bg-zinc-900 flex items-center justify-center text-zinc-400 group-hover:text-white group-hover:border-white transition-colors">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
+                                </span>
+                                <div>
+                                    <p class="text-[10px] font-mono text-zinc-500 uppercase tracking-widest">EMAIL ADDRESS</p>
+                                    <p class="text-white font-mono tracking-wider text-sm mt-0.5">fznptr15@gmail.com</p>
+                                </div>
+                            </div>
+                            <span class="text-[10px] font-mono text-zinc-500 group-hover:text-white transition-colors uppercase px-2.5 py-1 rounded-md border border-zinc-800">COPY</span>
+                        </button>
+
+                        <!-- Location Card -->
+                        <div class="spotlight-card rounded-2xl p-4 flex items-center gap-4">
+                            <span class="w-11 h-11 rounded-xl border border-zinc-800 bg-zinc-900 flex items-center justify-center text-zinc-400">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.243-4.243a8 8 0 1111.314 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                            </span>
+                            <div>
+                                <p class="text-[10px] font-mono text-zinc-500 uppercase tracking-widest">LOCATION</p>
+                                <p class="text-white font-mono tracking-wider text-sm uppercase mt-0.5">Sidoarjo, Jawa Timur, Indonesia</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Interactive Contact Form -->
+                <div class="spotlight-card rounded-2xl p-8 sm:p-10 reveal-scale" style="transition-delay: 0.15s;">
+                    <form id="contact-form" class="space-y-8">
+                        <div>
+                            <label for="input-name" class="block text-[10px] font-mono uppercase tracking-[0.25em] text-zinc-500 mb-2 lang-text" data-id="NAMA LENGKAP" data-en="YOUR NAME">NAMA LENGKAP</label>
+                            <input id="input-name" type="text" required placeholder="John Doe" class="w-full bg-transparent border-b border-zinc-700 text-white px-0 py-3 focus:outline-none focus:border-white transition-colors font-mono text-sm placeholder-zinc-700">
+                        </div>
+                        <div>
+                            <label for="input-email" class="block text-[10px] font-mono uppercase tracking-[0.25em] text-zinc-500 mb-2">EMAIL</label>
+                            <input id="input-email" type="email" required placeholder="hello@domain.com" class="w-full bg-transparent border-b border-zinc-700 text-white px-0 py-3 focus:outline-none focus:border-white transition-colors font-mono text-sm placeholder-zinc-700">
+                        </div>
+                        <div>
+                            <label for="input-message" class="block text-[10px] font-mono uppercase tracking-[0.25em] text-zinc-500 mb-2 lang-text" data-id="PESAN" data-en="MESSAGE">PESAN</label>
+                            <textarea id="input-message" rows="4" required placeholder="..." class="w-full bg-transparent border-b border-zinc-700 text-white px-0 py-3 focus:outline-none focus:border-white transition-colors font-mono text-sm placeholder-zinc-700 resize-none"></textarea>
+                        </div>
+                        <button type="submit" data-magnetic class="magnetic-el w-full rounded-full bg-white text-black font-bold uppercase tracking-[0.25em] text-xs py-4 hover:bg-zinc-200 transition-all shadow-[0_0_25px_rgba(255,255,255,0.15)] flex items-center justify-center gap-3">
+                            <span class="lang-text" data-id="KIRIM PESAN" data-en="SEND MESSAGE">KIRIM PESAN</span>
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- Minimal Footer -->
+        <footer class="w-full border-t border-zinc-900 py-8 px-6 lg:px-12 flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] font-mono text-zinc-500">
+            <p>© 2026 FAUZAN PUTRA AFANDI, S.Pd. — ALL RIGHTS RESERVED.</p>
+            <p class="uppercase tracking-widest">CRAFTED WITH CODE &amp; MATHEMATICS</p>
+        </footer>
+    </main>
+
+    <!-- =========================================================
+         JAVASCRIPT ENGINE: THREE.JS + NEXT-LEVEL INTERACTIONS
+    ========================================================= -->
+    <script>
+        /* -------------------------------------------------------
+           1. GLOBAL STATE & TOAST HELPER (NO alert()!)
+        ------------------------------------------------------- */
+        let currentLang = 'id';
+
+        function showToast(message) {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = 'pointer-events-auto px-5 py-3.5 rounded-xl bg-white text-zinc-950 font-mono text-xs font-bold tracking-wider shadow-2xl border border-zinc-200 flex items-center gap-3 transform translate-y-4 opacity-0 transition-all duration-300';
+            toast.innerHTML = `<span class="w-2 h-2 rounded-full bg-black"></span><span>${message}</span>`;
+            container.appendChild(toast);
+
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-4', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('translate-y-4', 'opacity-0');
+                setTimeout(() => toast.remove(), 350);
+            }, 3000);
+        }
+
+        // Clipboard Copy using document.execCommand('copy') for iframe compatibility
+        function copyToClipboard(text, msgId, msgEn) {
+            try {
+                const tempInput = document.createElement('textarea');
+                tempInput.value = text;
+                tempInput.style.position = 'fixed';
+                tempInput.style.opacity = '0';
+                document.body.appendChild(tempInput);
+                tempInput.select();
+                document.execCommand('copy');
+                document.body.removeChild(tempInput);
+                showToast(currentLang === 'id' ? msgId : msgEn);
+            } catch (err) {
+                showToast(text);
+            }
+        }
+
+        /* -------------------------------------------------------
+           2. BILINGUAL TOGGLE (ID / EN)
+        ------------------------------------------------------- */
+        function toggleLang() {
+            currentLang = currentLang === 'id' ? 'en' : 'id';
+
+            document.querySelectorAll('.lang-id-indicator').forEach(el => {
+                el.className = currentLang === 'id'
+                    ? 'lang-id-indicator text-white font-bold'
+                    : 'lang-id-indicator text-zinc-500 font-normal';
+            });
+            document.querySelectorAll('.lang-en-indicator').forEach(el => {
+                el.className = currentLang === 'en'
+                    ? 'lang-en-indicator text-white font-bold'
+                    : 'lang-en-indicator text-zinc-500 font-normal';
+            });
+
+            document.querySelectorAll('.lang-text').forEach(el => {
+                const text = el.getAttribute(`data-${currentLang}`);
+                if (text) {
+                    el.innerHTML = text;
+                }
+            });
+
+            showToast(currentLang === 'id' ? 'Bahasa diubah ke Indonesia' : 'Language switched to English');
+        }
+
+        /* -------------------------------------------------------
+           3. CINEMATIC PRELOADER CURTAIN
+        ------------------------------------------------------- */
+        function runPreloader() {
+            const preloader = document.getElementById('preloader');
+            const percentEl = document.getElementById('preloader-percent');
+            const barEl = document.getElementById('preloader-bar');
+            let progress = 0;
+
+            const interval = setInterval(() => {
+                progress += Math.floor(Math.random() * 14) + 6;
+                if (progress >= 100) {
+                    progress = 100;
+                    clearInterval(interval);
+                    percentEl.textContent = '100%';
+                    barEl.style.width = '100%';
+                    setTimeout(() => {
+                        preloader.classList.add('loaded');
+                        document.body.classList.add('hero-ready');
+                        triggerScrambleAll();
+                    }, 260);
+                } else {
+                    percentEl.textContent = String(progress).padStart(2, '0') + '%';
+                    barEl.style.width = progress + '%';
+                }
+            }, 35);
+        }
+
+        /* -------------------------------------------------------
+           4. KINETIC TEXT SCRAMBLE / DECODE EFFECT
+        ------------------------------------------------------- */
+        const scrambleChars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789∑πΔλ<>/{}';
+        function scrambleElement(el) {
+            const target = el.getAttribute('data-scramble') || el.textContent;
+            let iteration = 0;
+            clearInterval(el._scrambleTimer);
+
+            el._scrambleTimer = setInterval(() => {
+                el.textContent = target
+                    .split('')
+                    .map((char, index) => {
+                        if (char === ' ') return ' ';
+                        if (index < iteration) return target[index];
+                        return scrambleChars[Math.floor(Math.random() * scrambleChars.length)];
+                    })
+                    .join('');
+
+                if (iteration >= target.length) {
+                    clearInterval(el._scrambleTimer);
+                }
+                iteration += 1 / 2.5;
+            }, 30);
+        }
+
+        function triggerScrambleAll() {
+            document.querySelectorAll('.scramble-text').forEach((el, idx) => {
+                setTimeout(() => scrambleElement(el), idx * 180);
+                el.addEventListener('mouseenter', () => scrambleElement(el));
+            });
+        }
+
+        /* -------------------------------------------------------
+           5. ROTATING ROLE TYPEWRITER IN HERO
+        ------------------------------------------------------- */
+        function initRoleRotator() {
+            const roleEl = document.getElementById('rotating-role');
+            const roles = [
+                'WEB DEVELOPER & IT SYSTEMS ANALYST',
+                'MATHEMATICS EDUCATOR (S.Pd.)',
+                'GOOGLE STUDENT AMBASSADOR',
+                'FOUNDER @ NAVAZAN STUDIO'
+            ];
+            let roleIdx = 0;
+            let charIdx = roles[0].length;
+            let isDeleting = false;
+
+            function tick() {
+                const current = roles[roleIdx];
+                if (isDeleting) {
+                    charIdx--;
+                    roleEl.textContent = current.substring(0, charIdx);
+                    if (charIdx === 0) {
+                        isDeleting = false;
+                        roleIdx = (roleIdx + 1) % roles.length;
+                        setTimeout(tick, 350);
+                        return;
+                    }
+                    setTimeout(tick, 32);
+                } else {
+                    charIdx++;
+                    roleEl.textContent = current.substring(0, charIdx);
+                    if (charIdx === current.length) {
+                        isDeleting = true;
+                        setTimeout(tick, 2200);
+                        return;
+                    }
+                    setTimeout(tick, 55);
+                }
+            }
+            setTimeout(() => {
+                isDeleting = true;
+                tick();
+            }, 2600);
+        }
+
+        /* -------------------------------------------------------
+           6. INTERACTIVE THREE.JS 3D GEOMETRIC MATHEMATICAL CANVAS
+        ------------------------------------------------------- */
+        function initThreeJSBackground() {
+            try {
+                if (typeof THREE === 'undefined') return;
+
+                const canvas = document.getElementById('webgl-bg');
+                const scene = new THREE.Scene();
+
+                const camera = new THREE.PerspectiveCamera(55, window.innerWidth / window.innerHeight, 0.1, 1000);
+                camera.position.z = 26;
+
+                const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+                renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+                renderer.setSize(window.innerWidth, window.innerHeight);
+
+                // 1) Central Geometric Wireframe Icosahedron (Math + Code motif)
+                const icoGeo = new THREE.IcosahedronGeometry(9.5, 1);
+                const icoMat = new THREE.MeshBasicMaterial({
+                    color: 0xffffff,
+                    wireframe: true,
+                    transparent: true,
+                    opacity: 0.08
+                });
+                const icoMesh = new THREE.Mesh(icoGeo, icoMat);
+                icoMesh.position.set(8, 0, -6);
+                scene.add(icoMesh);
+
+                // 2) Secondary Torus Knot (Mathematical Surface)
+                const knotGeo = new THREE.TorusKnotGeometry(4.2, 0.9, 90, 12);
+                const knotMat = new THREE.MeshBasicMaterial({
+                    color: 0xa1a1aa,
+                    wireframe: true,
+                    transparent: true,
+                    opacity: 0.055
+                });
+                const knotMesh = new THREE.Mesh(knotGeo, knotMat);
+                knotMesh.position.set(-12, -4, -10);
+                scene.add(knotMesh);
+
+                // 3) Floating Particle Starfield Constellation
+                const particleCount = window.innerWidth < 768 ? 140 : 300;
+                const positions = new Float32Array(particleCount * 3);
+                for (let i = 0; i < particleCount * 3; i += 3) {
+                    positions[i] = (Math.random() - 0.5) * 70;
+                    positions[i + 1] = (Math.random() - 0.5) * 70;
+                    positions[i + 2] = (Math.random() - 0.5) * 45;
+                }
+                const particlesGeo = new THREE.BufferGeometry();
+                particlesGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+                const particlesMat = new THREE.PointsMaterial({
+                    color: 0xffffff,
+                    size: 0.14,
+                    transparent: true,
+                    opacity: 0.45
+                });
+                const particles = new THREE.Points(particlesGeo, particlesMat);
+                scene.add(particles);
+
+                // Smooth mouse & scroll reactivity
+                let targetMouseX = 0;
+                let targetMouseY = 0;
+                let currentMouseX = 0;
+                let currentMouseY = 0;
+
+                window.addEventListener('mousemove', (e) => {
+                    targetMouseX = (e.clientX / window.innerWidth - 0.5) * 2;
+                    targetMouseY = (e.clientY / window.innerHeight - 0.5) * 2;
+                });
+
+                window.addEventListener('resize', () => {
+                    camera.aspect = window.innerWidth / window.innerHeight;
+                    camera.updateProjectionMatrix();
+                    renderer.setSize(window.innerWidth, window.innerHeight);
+                });
+
+                const clock = new THREE.Clock();
+
+                function animate() {
+                    requestAnimationFrame(animate);
+                    const elapsed = clock.getElapsedTime();
+
+                    currentMouseX += (targetMouseX - currentMouseX) * 0.04;
+                    currentMouseY += (targetMouseY - currentMouseY) * 0.04;
+
+                    const scrollFactor = window.scrollY * 0.0008;
+
+                    icoMesh.rotation.x = elapsed * 0.08 + scrollFactor + currentMouseY * 0.35;
+                    icoMesh.rotation.y = elapsed * 0.12 + currentMouseX * 0.45;
+
+                    knotMesh.rotation.x = -elapsed * 0.07 - scrollFactor;
+                    knotMesh.rotation.y = elapsed * 0.1 + currentMouseX * 0.25;
+
+                    particles.rotation.y = elapsed * 0.025 + currentMouseX * 0.12;
+                    particles.rotation.x = scrollFactor * 0.5 + currentMouseY * 0.08;
+
+                    renderer.render(scene, camera);
+                }
+
+                animate();
+            } catch (error) {
+                console.warn('WebGL fallback active:', error);
+            }
+        }
+
+        /* -------------------------------------------------------
+           7. CUSTOM MAGNETIC CURSOR & MAGNETIC BUTTON PHYSICS
+        ------------------------------------------------------- */
+        function initMagneticCursor() {
+            const isFinePointer = window.matchMedia('(pointer: fine)').matches;
+            if (!isFinePointer) return;
+
+            const dot = document.getElementById('cursor-dot');
+            const ring = document.getElementById('cursor-ring');
+            dot.classList.remove('hidden');
+            ring.classList.remove('hidden');
+            document.body.classList.add('custom-cursor-active');
+
+            let mouseX = window.innerWidth / 2;
+            let mouseY = window.innerHeight / 2;
+            let ringX = mouseX;
+            let ringY = mouseY;
+
+            window.addEventListener('mousemove', (e) => {
+                mouseX = e.clientX;
+                mouseY = e.clientY;
+                dot.style.left = `${mouseX}px`;
+                dot.style.top = `${mouseY}px`;
+            });
+
+            function loopCursor() {
+                ringX += (mouseX - ringX) * 0.16;
+                ringY += (mouseY - ringY) * 0.16;
+                ring.style.left = `${ringX}px`;
+                ring.style.top = `${ringY}px`;
+                requestAnimationFrame(loopCursor);
+            }
+            loopCursor();
+
+            // Expand ring on interactive elements
+            const interactives = document.querySelectorAll('a, button, input, textarea, .spotlight-card');
+            interactives.forEach(el => {
+                el.addEventListener('mouseenter', () => ring.classList.add('hovered'));
+                el.addEventListener('mouseleave', () => ring.classList.remove('hovered'));
+            });
+
+            // Magnetic pull physics on [data-magnetic] elements
+            document.querySelectorAll('[data-magnetic]').forEach(el => {
+                el.addEventListener('mousemove', (e) => {
+                    const rect = el.getBoundingClientRect();
+                    const relX = e.clientX - rect.left - rect.width / 2;
+                    const relY = e.clientY - rect.top - rect.height / 2;
+                    el.style.transform = `translate(${relX * 0.22}px, ${relY * 0.22}px)`;
+                });
+                el.addEventListener('mouseleave', () => {
+                    el.style.transform = 'translate(0px, 0px)';
+                });
+            });
+        }
+
+        /* -------------------------------------------------------
+           8. 3D PERSPECTIVE TILT & RADIAL SPOTLIGHT CARDS
+        ------------------------------------------------------- */
+        function initCardEffects() {
+            const spotlightCards = document.querySelectorAll('.spotlight-card');
+            spotlightCards.forEach(card => {
+                card.addEventListener('mousemove', (e) => {
+                    const rect = card.getBoundingClientRect();
+                    const x = e.clientX - rect.left;
+                    const y = e.clientY - rect.top;
+                    card.style.setProperty('--mouse-x', `${x}px`);
+                    card.style.setProperty('--mouse-y', `${y}px`);
+
+                    if (card.classList.contains('tilt-card') && window.innerWidth >= 1024) {
+                        const centerX = rect.width / 2;
+                        const centerY = rect.height / 2;
+                        const rotateX = ((y - centerY) / centerY) * -5;
+                        const rotateY = ((x - centerX) / centerX) * 5;
+                        card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.015, 1.015, 1.015)`;
+                    }
+                });
+
+                card.addEventListener('mouseleave', () => {
+                    if (card.classList.contains('tilt-card')) {
+                        card.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)';
+                    }
+                });
+            });
+        }
+
+        /* -------------------------------------------------------
+           9. SCROLL PROGRESS, PARALLAX, TIMELINE LASER & ACTIVE DOTS
+        ------------------------------------------------------- */
+        function initScrollDynamics() {
+            const progressBar = document.getElementById('scroll-progress');
+            const watermarks = document.querySelectorAll('.parallax-watermark');
+            const timelineWrappers = document.querySelectorAll('.timeline-wrapper');
+            const sections = document.querySelectorAll('section[id]');
+            const dots = document.querySelectorAll('.section-dot');
+
+            function onScroll() {
+                const scrollTop = window.scrollY;
+                const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+                const percent = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+                progressBar.style.width = `${percent}%`;
+
+                // Parallax movement for huge section watermark numbers
+                watermarks.forEach(wm => {
+                    const parentRect = wm.parentElement.getBoundingClientRect();
+                    const speed = parseFloat(wm.getAttribute('data-speed')) || 0.15;
+                    const offset = parentRect.top * speed;
+                    wm.style.transform = `translate(-50%, calc(-50% + ${offset}px))`;
+                });
+
+                // Scroll-driven laser timeline spine fill
+                timelineWrappers.forEach(wrapper => {
+                    const spine = wrapper.querySelector('.timeline-spine-fill');
+                    if (!spine) return;
+                    const rect = wrapper.getBoundingClientRect();
+                    const triggerStart = window.innerHeight * 0.72;
+                    const progressPx = triggerStart - rect.top;
+                    const ratio = Math.max(0, Math.min(1, progressPx / rect.height));
+                    spine.style.height = `${ratio * 100}%`;
+                });
+
+                // Update active right-edge navigation dot
+                let activeId = 'hero';
+                sections.forEach(sec => {
+                    const top = sec.getBoundingClientRect().top;
+                    if (top <= window.innerHeight * 0.45) {
+                        activeId = sec.id;
+                    }
+                });
+                dots.forEach(dot => {
+                    const indicator = dot.querySelector('.dot-indicator');
+                    if (dot.getAttribute('data-section') === activeId) {
+                        indicator.className = 'dot-indicator w-3 h-3 rounded-full bg-white shadow-[0_0_10px_#fff] transition-all';
+                        dot.classList.add('text-white');
+                    } else {
+                        indicator.className = 'dot-indicator w-2 h-2 rounded-full bg-zinc-700 group-hover:bg-white transition-all';
+                        dot.classList.remove('text-white');
+                    }
+                });
+            }
+
+            window.addEventListener('scroll', onScroll, { passive: true });
+            onScroll();
+        }
+
+        /* -------------------------------------------------------
+           10. INTERSECTION OBSERVERS (REVEALS, COUNTERS, SKILL BARS)
+        ------------------------------------------------------- */
+        function initObservers() {
+            // General scroll reveal animations
+            const reveals = document.querySelectorAll('.reveal-up, .reveal-left, .reveal-right, .reveal-scale, .reveal-flip, .reveal-blur');
+            const revealObs = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('active');
+                    }
+                });
+            }, { threshold: 0.12 });
+            reveals.forEach(el => revealObs.observe(el));
+
+            // Animated Number Counters
+            const statsContainer = document.getElementById('stats-container');
+            let statsAnimated = false;
+            if (statsContainer) {
+                const counterObs = new IntersectionObserver((entries) => {
+                    if (entries[0].isIntersecting && !statsAnimated) {
+                        statsAnimated = true;
+                        document.querySelectorAll('.counter').forEach(counter => {
+                            const target = +counter.getAttribute('data-target');
+                            const duration = 1500;
+                            const startTime = performance.now();
+
+                            function step(now) {
+                                const elapsed = now - startTime;
+                                const progress = Math.min(elapsed / duration, 1);
+                                const eased = 1 - Math.pow(1 - progress, 3);
+                                counter.textContent = Math.floor(eased * target);
+                                if (progress < 1) {
+                                    requestAnimationFrame(step);
+                                } else {
+                                    counter.textContent = target;
+                                }
+                            }
+                            requestAnimationFrame(step);
+                        });
+                    }
+                }, { threshold: 0.4 });
+                counterObs.observe(statsContainer);
+            }
+
+            // Animated Hard Skill Bars
+            const skillsContainer = document.getElementById('skills-container');
+            let skillsAnimated = false;
+            if (skillsContainer) {
+                const skillsObs = new IntersectionObserver((entries) => {
+                    if (entries[0].isIntersecting && !skillsAnimated) {
+                        skillsAnimated = true;
+                        skillsContainer.querySelectorAll('.skill-fill').forEach((bar, index) => {
+                            setTimeout(() => {
+                                bar.style.width = bar.getAttribute('data-width');
+                            }, index * 140);
+                        });
+                    }
+                }, { threshold: 0.3 });
+                skillsObs.observe(skillsContainer);
+            }
+        }
+
+        /* -------------------------------------------------------
+           11. INTERACTIVE PROJECT & EXPERIENCE FILTERS
+        ------------------------------------------------------- */
+        function initFilters() {
+            // Project Category Filter
+            const projectBtns = document.querySelectorAll('#project-filters .filter-btn');
+            const projectCards = document.querySelectorAll('.project-card-item');
+
+            projectBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    projectBtns.forEach(b => {
+                        b.classList.remove('active-filter');
+                        b.classList.add('text-zinc-400');
+                    });
+                    btn.classList.add('active-filter');
+                    btn.classList.remove('text-zinc-400');
+
+                    const filter = btn.getAttribute('data-filter');
+                    projectCards.forEach(card => {
+                        const cat = card.getAttribute('data-category');
+                        if (filter === 'all' || cat === filter) {
+                            card.classList.remove('hidden-item');
+                            card.classList.add('active');
+                        } else {
+                            card.classList.add('hidden-item');
+                        }
+                    });
+                });
+            });
+
+            // Experience Track Filter
+            const expBtns = document.querySelectorAll('#exp-filters .filter-btn');
+            const expItems = document.querySelectorAll('.exp-item');
+
+            expBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    expBtns.forEach(b => {
+                        b.classList.remove('active-filter');
+                        b.classList.add('text-zinc-400');
+                    });
+                    btn.classList.add('active-filter');
+                    btn.classList.remove('text-zinc-400');
+
+                    const filter = btn.getAttribute('data-exp-filter');
+                    expItems.forEach(item => {
+                        const cats = item.getAttribute('data-exp-cat') || '';
+                        if (filter === 'all' || cats.includes(filter)) {
+                            item.style.display = 'block';
+                            item.classList.add('active');
+                        } else {
+                            item.style.display = 'none';
+                        }
+                    });
+                });
+            });
+        }
+
+        /* -------------------------------------------------------
+           12. MOBILE MENU & CONTACT FORM HANDLER
+        ------------------------------------------------------- */
+        function initMenuAndForm() {
+            const openBtn = document.getElementById('open-menu-btn');
+            const closeBtn = document.getElementById('close-menu-btn');
+            const mobileMenu = document.getElementById('mobile-menu');
+            const mobileLinks = document.querySelectorAll('.mobile-link');
+
+            function toggleMobileMenu() {
+                mobileMenu.classList.toggle('translate-x-full');
+            }
+
+            openBtn.addEventListener('click', toggleMobileMenu);
+            closeBtn.addEventListener('click', toggleMobileMenu);
+            mobileLinks.forEach(link => link.addEventListener('click', toggleMobileMenu));
+
+            // Contact Form Submission Feedback
+            const form = document.getElementById('contact-form');
+            form.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const name = document.getElementById('input-name').value.trim();
+                showToast(
+                    currentLang === 'id'
+                        ? `Terima kasih ${name || 'bro'}! Pesan kamu sudah tercatat.`
+                        : `Thank you ${name || 'there'}! Your message has been received.`
+                );
+                form.reset();
+            });
+        }
+
+        /* -------------------------------------------------------
+           13. BOOTSTRAP ON WINDOW LOAD
+        ------------------------------------------------------- */
+        window.onload = function () {
+            runPreloader();
+            initThreeJSBackground();
+            initMagneticCursor();
+            initCardEffects();
+            initRoleRotator();
+            initScrollDynamics();
+            initObservers();
+            initFilters();
+            initMenuAndForm();
+        };
+    </script>
+</body>
+</html>
