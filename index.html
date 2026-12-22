@@ -337,6 +337,50 @@
         .text-outline-white:hover {
             color: #ffffff;
         }
+
+        /* =========================================================
+           10. 3D COVERFLOW GALLERY & MARQUEE STRIPS
+        ========================================================= */
+        .coverflow-stage {
+            perspective: 1200px;
+            transform-style: preserve-3d;
+        }
+        .coverflow-card {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform-style: preserve-3d;
+            transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1),
+                        opacity 0.65s ease,
+                        box-shadow 0.65s ease,
+                        filter 0.65s ease;
+            will-change: transform, opacity;
+            cursor: pointer;
+            backface-visibility: hidden;
+        }
+        .gallery-marquee-track {
+            display: flex;
+            width: max-content;
+            gap: 1.25rem;
+            will-change: transform;
+        }
+        .gallery-marquee-left {
+            animation: galleryScrollLeft 55s linear infinite;
+        }
+        .gallery-marquee-right {
+            animation: galleryScrollRight 62s linear infinite;
+        }
+        .gallery-marquee-row:hover .gallery-marquee-track {
+            animation-play-state: paused;
+        }
+        @keyframes galleryScrollLeft {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+        @keyframes galleryScrollRight {
+            0% { transform: translateX(-50%); }
+            100% { transform: translateX(0); }
+        }
     </style>
 </head>
 <body class="text-zinc-300 antialiased relative selection:bg-white selection:text-black">
@@ -1118,7 +1162,7 @@
                 </div>
 
                 <!-- Organization & Speaking 2-Column Spotlight Grid -->
-                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
                     
                     <!-- Organizational Experiences (Updated with GDGoC IPB & Batch 2 GSA) -->
                     <div class="spotlight-card rounded-2xl p-8 reveal-up">
@@ -1169,26 +1213,118 @@
                     <div class="spotlight-card rounded-2xl p-8 reveal-up" style="transition-delay: 0.15s;">
                         <h3 class="text-xs font-mono font-bold text-white mb-7 uppercase tracking-[0.25em] border-b border-zinc-800 pb-4 flex justify-between items-center">
                             <span class="lang-text" data-id="PEMBICARA &amp; FASILITATOR" data-en="SPEAKER &amp; FACILITATOR">PEMBICARA &amp; FASILITATOR</span>
-                            <span class="text-zinc-500 text-[10px]">WORKSHOPS</span>
+                            <span class="text-zinc-500 text-[10px]">09 SESSIONS</span>
                         </h3>
-                        <div class="space-y-6">
+                        <div class="space-y-4">
+                            <!-- Newly Added Speaking Experiences -->
+                            <div class="p-4 rounded-xl bg-zinc-900/60 border border-zinc-800/80 hover:border-white/40 transition-colors">
+                                <span class="inline-block text-[10px] font-mono text-black bg-white px-2.5 py-0.5 rounded-full font-bold mb-2 uppercase tracking-widest">KEYNOTE SPEAKER</span>
+                                <p class="text-zinc-100 font-semibold text-sm leading-relaxed">"Keynote Speaker at Gemini Festival - Google Student Ambassador X HIMAPTIKA"</p>
+                            </div>
+                            <div class="p-4 rounded-xl bg-zinc-900/60 border border-zinc-800/80 hover:border-white/40 transition-colors">
+                                <span class="inline-block text-[10px] font-mono text-black bg-white px-2.5 py-0.5 rounded-full font-bold mb-2 uppercase tracking-widest">KEYNOTE SPEAKER</span>
+                                <p class="text-zinc-100 font-semibold text-sm leading-relaxed">"Keynote Speaker at Gemini AI Bootcamp - Google Student Ambassador X Ormawa UT Surabaya"</p>
+                            </div>
                             <div class="p-4 rounded-xl bg-zinc-900/60 border border-zinc-800/80 hover:border-zinc-600 transition-colors">
-                                <span class="inline-block text-[10px] font-mono text-black bg-white px-2.5 py-0.5 rounded-full font-bold mb-2 uppercase tracking-widest">NOV 2026</span>
-                                <p class="text-zinc-100 font-semibold text-sm leading-relaxed">"Next-Gen Talents: Building a Professional Web Portfolio using Gemini"</p>
+                                <span class="inline-block text-[10px] font-mono text-zinc-300 border border-zinc-700 px-2.5 py-0.5 rounded-full mb-2 uppercase tracking-widest">WORKSHOP</span>
+                                <p class="text-zinc-200 font-semibold text-sm leading-relaxed">"Event Architect Challenge: Ideating &amp; Drafting Event Proposals with Gemini Hydrogen &amp; Canvas"</p>
+                            </div>
+                            <div class="p-4 rounded-xl bg-zinc-900/60 border border-zinc-800/80 hover:border-zinc-600 transition-colors">
+                                <span class="inline-block text-[10px] font-mono text-zinc-300 border border-zinc-700 px-2.5 py-0.5 rounded-full mb-2 uppercase tracking-widest">WORKSHOP</span>
+                                <p class="text-zinc-200 font-semibold text-sm leading-relaxed">"Zero-to-Web EduQuest: Building Visual &amp; Interactive Learning Websites with Gemini Hydrogen &amp; Canvas"</p>
+                            </div>
+                            <div class="p-4 rounded-xl bg-zinc-900/60 border border-zinc-800/80 hover:border-zinc-600 transition-colors">
+                                <span class="inline-block text-[10px] font-mono text-zinc-300 border border-zinc-700 px-2.5 py-0.5 rounded-full mb-2 uppercase tracking-widest">WORKSHOP</span>
+                                <p class="text-zinc-200 font-semibold text-sm leading-relaxed">"Smart Time Architect: Automating Student Schedules &amp; Reminders with Gemini Hydrogen and Google Calendar"</p>
+                            </div>
+                            <div class="p-4 rounded-xl bg-zinc-900/60 border border-zinc-800/80 hover:border-zinc-600 transition-colors">
+                                <span class="inline-block text-[10px] font-mono text-zinc-300 border border-zinc-700 px-2.5 py-0.5 rounded-full mb-2 uppercase tracking-widest">WORKSHOP</span>
+                                <p class="text-zinc-200 font-semibold text-sm leading-relaxed">"Focused Study Flow with Gemini Notebook: From Mind Maps to Quiz Mastery"</p>
+                            </div>
+                            <!-- Previous Speaking Experiences -->
+                            <div class="p-4 rounded-xl bg-zinc-900/60 border border-zinc-800/80 hover:border-zinc-600 transition-colors">
+                                <span class="inline-block text-[10px] font-mono text-zinc-300 border border-zinc-700 px-2.5 py-0.5 rounded-full mb-2 uppercase tracking-widest">NOV 2026</span>
+                                <p class="text-zinc-200 font-semibold text-sm leading-relaxed">"Next-Gen Talents: Building a Professional Web Portfolio using Gemini"</p>
                             </div>
                             <div class="p-4 rounded-xl bg-zinc-900/60 border border-zinc-800/80 hover:border-zinc-600 transition-colors">
                                 <span class="inline-block text-[10px] font-mono text-zinc-300 border border-zinc-700 px-2.5 py-0.5 rounded-full mb-2 uppercase tracking-widest">OCT 2026</span>
                                 <p class="text-zinc-200 font-semibold text-sm leading-relaxed">"Hack Tugas Kuliah: Maksimalkan Efektifitas Pemahaman Materi Kuliah Melalui Tugas dengan Gemini"</p>
                             </div>
                             <div class="p-4 rounded-xl bg-zinc-900/60 border border-zinc-800/80 hover:border-zinc-600 transition-colors">
-                                <span class="inline-block text-[10px] font-mono text-zinc-300 border border-zinc-700 px-2.5 py-0.5 rounded-full mb-2 uppercase tracking-widest">OCT 2026</span>
-                                <p class="text-zinc-200 font-semibold text-sm leading-relaxed">"One Day Sempro Hack: Workshop Gemini untuk Proposal Skripsi Bareng Google Student Ambassador"</p>
-                            </div>
+                            <span class="inline-block text-[10px] font-mono text-zinc-300 border border-zinc-700 px-2.5 py-0.5 rounded-full mb-2 uppercase tracking-widest">OCT 2026</span>
+                            <p class="text-zinc-200 font-semibold text-sm leading-relaxed">"One Day Sempro Hack: Workshop Gemini untuk Proposal Skripsi Bareng Google Student Ambassador"</p>
                         </div>
                     </div>
                 </div>
             </div>
-        </section>
+
+            <!-- =================================================
+                 GALLERY: 3D 7-PHOTO SLIDER + INFINITE MARQUEE
+            ================================================== -->
+            <div class="w-full mt-24 reveal-up" id="professional-gallery">
+                <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+                    <div>
+                        <div class="flex items-center gap-3 mb-3">
+                            <span class="w-8 h-[1px] bg-white"></span>
+                            <h3 class="text-xs font-mono font-bold text-zinc-400 uppercase tracking-[0.35em] lang-text" data-id="DOKUMENTASI &amp; GALERI" data-en="DOCUMENTATION &amp; GALLERY">DOKUMENTASI &amp; GALERI</h3>
+                        </div>
+                        <h4 class="text-2xl sm:text-4xl font-black text-white tracking-tight lang-text" data-id="Momen &amp; Jejak Visual." data-en="Visual Moments &amp; Archive.">Momen &amp; Jejak Visual.</h4>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <span class="px-3 py-1.5 rounded-full border border-zinc-800 bg-zinc-900/60 text-[10px] font-mono text-zinc-400 tracking-widest uppercase">36 PHOTOS ARCHIVE</span>
+                        <div class="flex items-center gap-2">
+                            <button type="button" id="cf-prev" aria-label="Previous Photo" class="w-10 h-10 rounded-full border border-zinc-800 bg-zinc-900/80 text-white hover:bg-white hover:text-black transition-all flex items-center justify-center">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
+                            </button>
+                            <button type="button" id="cf-next" aria-label="Next Photo" class="w-10 h-10 rounded-full border border-zinc-800 bg-zinc-900/80 text-white hover:bg-white hover:text-black transition-all flex items-center justify-center">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 1. Featured 7-Photo 3D Coverflow Slider (Matches Reference UI) -->
+                <div class="relative w-full h-[340px] sm:h-[420px] md:h-[460px] flex items-center justify-center overflow-hidden mb-10 coverflow-stage touch-pan-y" id="coverflow-container">
+                    <!-- Injected via JS -->
+                </div>
+
+                <!-- Coverflow Indicator Dots -->
+                <div class="flex items-center justify-center gap-2 mb-14" id="coverflow-dots">
+                    <!-- Injected via JS -->
+                </div>
+
+                <!-- 2. Remaining 29 Photos in Elegant Dual-Row Counter-Scrolling Marquee -->
+                <div class="space-y-5 relative overflow-hidden py-2">
+                    <!-- Left & Right Fade Masks -->
+                    <div class="pointer-events-none absolute inset-y-0 left-0 w-16 sm:w-28 bg-gradient-to-r from-[#070708] to-transparent z-20"></div>
+                    <div class="pointer-events-none absolute inset-y-0 right-0 w-16 sm:w-28 bg-gradient-to-l from-[#070708] to-transparent z-20"></div>
+
+                    <!-- Row 1: Scroll Left -->
+                    <div class="gallery-marquee-row overflow-hidden">
+                        <div class="gallery-marquee-track gallery-marquee-left" id="gallery-marquee-row-1">
+                            <!-- Injected via JS -->
+                        </div>
+                    </div>
+
+                    <!-- Row 2: Scroll Right -->
+                    <div class="gallery-marquee-row overflow-hidden">
+                        <div class="gallery-marquee-track gallery-marquee-right" id="gallery-marquee-row-2">
+                            <!-- Injected via JS -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Lightbox Modal for Viewing Full Photo -->
+                <div id="gallery-lightbox" class="fixed inset-0 z-[95] bg-black/90 backdrop-blur-xl hidden items-center justify-center p-4 sm:p-8 opacity-0 transition-opacity duration-300">
+                    <button type="button" id="lightbox-close" aria-label="Close Lightbox" class="absolute top-6 right-6 w-12 h-12 rounded-full border border-zinc-700 bg-zinc-900/80 text-white hover:bg-white hover:text-black transition-all flex items-center justify-center">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                    </button>
+                    <img id="lightbox-img" src="" alt="Gallery Preview" class="max-w-full max-h-[85vh] rounded-2xl border border-zinc-800 shadow-2xl object-contain">
+                    <p id="lightbox-caption" class="absolute bottom-6 left-1/2 -translate-x-1/2 px-4 py-1.5 rounded-full bg-zinc-900/90 border border-zinc-800 text-[11px] font-mono text-zinc-300 tracking-widest uppercase"></p>
+                </div>
+            </div>
+        </div>
+    </section>
 
         <!-- =====================================================
              06. ACHIEVEMENTS & PUBLICATIONS SECTION
@@ -1973,7 +2109,211 @@
         }
 
         /* -------------------------------------------------------
-           13. BOOTSTRAP ON WINDOW LOAD
+           13. 36-PHOTO GALLERY (7-PHOTO 3D COVERFLOW + MARQUEE)
+        ------------------------------------------------------- */
+        function initGallery() {
+            const container = document.getElementById('coverflow-container');
+            const dotsContainer = document.getElementById('coverflow-dots');
+            const row1 = document.getElementById('gallery-marquee-row-1');
+            const row2 = document.getElementById('gallery-marquee-row-2');
+            if (!container || !row1 || !row2) return;
+
+            // Exact filenames from src/Gallery/ (1 - 36)
+            const galleryFiles = [
+                '1.JPG', '2.JPG', '3.jpg', '4.HEIC', '5.HEIC', '6.HEIC', '7.HEIC', '8.HEIC', '9.HEIC',
+                '10.JPG', '11.JPG', '12.JPG', '13.JPG', '14.JPG', '15.JPG', '16.JPG', '17.jpg', '18.jpg',
+                '19.jpg', '20.jpeg', '21.jpeg', '22.jpeg', '23.jpeg', '24.jpeg', '25.jpeg', '26.jpeg', '27.jpeg',
+                '28.jpeg', '29.jpeg', '30.jpeg', '31.jpeg', '32.jpeg', '33.jpeg', '34.jpeg', '35.jpeg', '36.jpeg'
+            ];
+
+            // 👉 GANTI 7 NOMOR FOTO DI SINI kalau mau pilih 7 foto utama lainnya (1 - 36)
+            const featuredNumbers = [1, 2, 10, 17, 20, 22, 32];
+
+            const featuredItems = featuredNumbers
+                .map(num => galleryFiles[num - 1])
+                .filter(Boolean)
+                .map(file => ({
+                    file,
+                    src: `src/Gallery/${file}`,
+                    label: `MOMENT #${file.split('.')[0].padStart(2, '0')}`
+                }));
+
+            const restItems = galleryFiles
+                .filter(file => !featuredNumbers.includes(parseInt(file, 10)))
+                .map(file => ({
+                    file,
+                    src: `src/Gallery/${file}`,
+                    label: `ARCHIVE #${file.split('.')[0].padStart(2, '0')}`
+                }));
+
+            // Helper fallback for placeholder if image is missing or HEIC unsupported by browser
+            const fallbackUrl = (label) => `https://placehold.co/600x750/18181b/a1a1aa?text=${encodeURIComponent(label)}`;
+
+            // Lightbox handlers
+            const lightbox = document.getElementById('gallery-lightbox');
+            const lightboxImg = document.getElementById('lightbox-img');
+            const lightboxCaption = document.getElementById('lightbox-caption');
+            const lightboxClose = document.getElementById('lightbox-close');
+
+            function openLightbox(src, label) {
+                lightboxImg.src = src;
+                lightboxImg.onerror = () => { lightboxImg.onerror = null; lightboxImg.src = fallbackUrl(label); };
+                lightboxCaption.textContent = label;
+                lightbox.classList.remove('hidden');
+                lightbox.classList.add('flex');
+                requestAnimationFrame(() => lightbox.classList.remove('opacity-0'));
+            }
+            function closeLightbox() {
+                lightbox.classList.add('opacity-0');
+                setTimeout(() => {
+                    lightbox.classList.add('hidden');
+                    lightbox.classList.remove('flex');
+                }, 300);
+            }
+            lightboxClose.addEventListener('click', closeLightbox);
+            lightbox.addEventListener('click', (e) => { if (e.target === lightbox) closeLightbox(); });
+
+            // 1) Build 3D Coverflow Cards (7 Featured Photos)
+            let activeIndex = 0;
+            const total = featuredItems.length;
+            const cards = [];
+            const dots = [];
+
+            featuredItems.forEach((item, idx) => {
+                const card = document.createElement('div');
+                card.className = 'coverflow-card w-[220px] h-[290px] sm:w-[270px] sm:h-[360px] md:w-[300px] md:h-[390px] rounded-2xl overflow-hidden border border-zinc-700/70 bg-zinc-900 shadow-2xl group';
+                card.innerHTML = `
+                    <img src="${item.src}" alt="${item.label}" loading="eager" decoding="async"
+                         onerror="this.onerror=null; this.src='${fallbackUrl(item.label)}';"
+                         class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105">
+                    <div class="absolute inset-x-0 bottom-0 p-4 bg-gradient-to-t from-black/85 via-black/30 to-transparent flex items-center justify-between">
+                        <span class="text-[10px] font-mono tracking-widest text-white uppercase">${item.label}</span>
+                        <span class="text-[9px] font-mono text-zinc-400">0${idx + 1} / 0${total}</span>
+                    </div>
+                `;
+                card.addEventListener('click', () => {
+                    if (idx === activeIndex) {
+                        openLightbox(item.src, item.label);
+                    } else {
+                        activeIndex = idx;
+                        updateCoverflow();
+                    }
+                });
+                container.appendChild(card);
+                cards.push(card);
+
+                const dot = document.createElement('button');
+                dot.type = 'button';
+                dot.setAttribute('aria-label', `Go to slide ${idx + 1}`);
+                dot.className = 'h-1.5 rounded-full transition-all duration-300 bg-zinc-700 w-2';
+                dot.addEventListener('click', () => {
+                    activeIndex = idx;
+                    updateCoverflow();
+                });
+                dotsContainer.appendChild(dot);
+                dots.push(dot);
+            });
+
+            function updateCoverflow() {
+                const isMobile = window.innerWidth < 640;
+                cards.forEach((card, idx) => {
+                    let offset = idx - activeIndex;
+                    if (offset > Math.floor(total / 2)) offset -= total;
+                    if (offset < -Math.floor(total / 2)) offset += total;
+
+                    const abs = Math.abs(offset);
+                    const translateX = offset * (isMobile ? 90 : 145);
+                    const translateZ = -abs * (isMobile ? 110 : 130);
+                    const rotateY = offset * (isMobile ? -14 : -18);
+                    const scale = Math.max(0.68, 1 - abs * 0.11);
+                    const opacity = abs > 3 ? 0 : Math.max(0.35, 1 - abs * 0.22);
+                    const zIndex = 20 - abs;
+
+                    card.style.transform = `translate(-50%, -50%) translateX(${translateX}px) translateZ(${translateZ}px) rotateY(${rotateY}deg) scale(${scale})`;
+                    card.style.opacity = opacity;
+                    card.style.zIndex = zIndex;
+                    card.style.filter = abs === 0 ? 'brightness(1) saturate(1.05)' : `brightness(${Math.max(0.45, 0.85 - abs * 0.12)})`;
+                    card.style.boxShadow = abs === 0 ? '0 30px 70px -15px rgba(0,0,0,0.9)' : '0 15px 35px -10px rgba(0,0,0,0.75)';
+                });
+
+                dots.forEach((dot, idx) => {
+                    if (idx === activeIndex) {
+                        dot.className = 'h-1.5 rounded-full transition-all duration-300 bg-white w-7 shadow-[0_0_10px_#fff]';
+                    } else {
+                        dot.className = 'h-1.5 rounded-full transition-all duration-300 bg-zinc-700 hover:bg-zinc-500 w-2';
+                    }
+                });
+            }
+
+            const prevBtn = document.getElementById('cf-prev');
+            const nextBtn = document.getElementById('cf-next');
+            let autoSlideTimer = setInterval(() => {
+                activeIndex = (activeIndex + 1) % total;
+                updateCoverflow();
+            }, 3800);
+
+            function resetAutoSlide() {
+                clearInterval(autoSlideTimer);
+                autoSlideTimer = setInterval(() => {
+                    activeIndex = (activeIndex + 1) % total;
+                    updateCoverflow();
+                }, 3800);
+            }
+
+            prevBtn.addEventListener('click', () => {
+                activeIndex = (activeIndex - 1 + total) % total;
+                updateCoverflow();
+                resetAutoSlide();
+            });
+            nextBtn.addEventListener('click', () => {
+                activeIndex = (activeIndex + 1) % total;
+                updateCoverflow();
+                resetAutoSlide();
+            });
+
+            // Touch swipe support on mobile
+            let touchStartX = 0;
+            container.addEventListener('touchstart', (e) => { touchStartX = e.changedTouches[0].screenX; }, { passive: true });
+            container.addEventListener('touchend', (e) => {
+                const diff = e.changedTouches[0].screenX - touchStartX;
+                if (Math.abs(diff) > 40) {
+                    activeIndex = diff < 0 ? (activeIndex + 1) % total : (activeIndex - 1 + total) % total;
+                    updateCoverflow();
+                    resetAutoSlide();
+                }
+            }, { passive: true });
+
+            window.addEventListener('resize', updateCoverflow);
+            updateCoverflow();
+
+            // 2) Build Dual-Row Infinite Marquee (Remaining 29 Photos with Lazy Loading)
+            const half = Math.ceil(restItems.length / 2);
+            const firstHalf = restItems.slice(0, half);
+            const secondHalf = restItems.slice(half);
+
+            function createMarqueeTile(item, idx) {
+                const widthClass = idx % 3 === 0 ? 'w-56 sm:w-72' : (idx % 3 === 1 ? 'w-44 sm:w-52' : 'w-52 sm:w-64');
+                const tile = document.createElement('button');
+                tile.type = 'button';
+                tile.className = `${widthClass} h-36 sm:h-44 shrink-0 rounded-2xl overflow-hidden border border-zinc-800/80 bg-zinc-900 relative group cursor-pointer focus:outline-none hover:border-white/50 transition-colors`;
+                tile.innerHTML = `
+                    <img src="${item.src}" alt="${item.label}" loading="lazy" decoding="async"
+                         onerror="this.onerror=null; this.src='${fallbackUrl(item.label)}';"
+                         class="w-full h-full object-cover grayscale-[35%] group-hover:grayscale-0 group-hover:scale-105 transition-all duration-500">
+                    <div class="absolute inset-0 bg-black/25 group-hover:bg-transparent transition-colors"></div>
+                    <span class="absolute bottom-2.5 left-3 text-[9px] font-mono tracking-widest text-white/90 bg-black/60 backdrop-blur-sm px-2 py-0.5 rounded-full opacity-0 group-hover:opacity-100 transition-opacity">${item.label}</span>
+                `;
+                tile.addEventListener('click', () => openLightbox(item.src, item.label));
+                return tile;
+            }
+
+            // Duplicate each row once for seamless infinite scrolling
+            [...firstHalf, ...firstHalf].forEach((item, idx) => row1.appendChild(createMarqueeTile(item, idx)));
+            [...secondHalf, ...secondHalf].forEach((item, idx) => row2.appendChild(createMarqueeTile(item, idx + 1)));
+        }
+
+        /* -------------------------------------------------------
+           14. BOOTSTRAP ON WINDOW LOAD
         ------------------------------------------------------- */
         window.onload = function () {
             runPreloader();
@@ -1985,6 +2325,7 @@
             initObservers();
             initFilters();
             initMenuAndForm();
+            initGallery();
         };
     </script>
 </body>
