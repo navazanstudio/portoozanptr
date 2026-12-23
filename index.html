@@ -14,6 +14,8 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Three.js for Interactive 3D WebGL Mathematical Background -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <!-- heic2any: Auto-convert .HEIC images to JPEG in browsers that don't support HEIC natively -->
+    <script src="https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js"></script>
 
     <script>
         tailwind.config = {
@@ -339,7 +341,7 @@
         }
 
         /* =========================================================
-           10. 3D COVERFLOW GALLERY & MARQUEE STRIPS
+           10. 3D COVERFLOW GALLERY & 4-ROW MARQUEE STRIPS
         ========================================================= */
         .coverflow-stage {
             perspective: 1200px;
@@ -365,10 +367,16 @@
             will-change: transform;
         }
         .gallery-marquee-left {
-            animation: galleryScrollLeft 55s linear infinite;
+            animation: galleryScrollLeft 50s linear infinite;
         }
         .gallery-marquee-right {
-            animation: galleryScrollRight 62s linear infinite;
+            animation: galleryScrollRight 56s linear infinite;
+        }
+        .gallery-marquee-left-slow {
+            animation: galleryScrollLeft 62s linear infinite;
+        }
+        .gallery-marquee-right-slow {
+            animation: galleryScrollRight 68s linear infinite;
         }
         .gallery-marquee-row:hover .gallery-marquee-track {
             animation-play-state: paused;
@@ -1235,7 +1243,7 @@
             </div>
 
             <!-- =================================================
-                 GALLERY: 3D 7-PHOTO SLIDER + INFINITE MARQUEE
+                 GALLERY: 3D 7-PHOTO SLIDER + 4-ROW MARQUEE
             ================================================== -->
             <div class="w-full mt-24 reveal-up" id="professional-gallery">
                 <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
@@ -1259,7 +1267,7 @@
                     </div>
                 </div>
 
-                <!-- 1. Featured 7-Photo 3D Coverflow Slider (Matches Reference UI) -->
+                <!-- 1. Featured 7-Photo 3D Coverflow Slider -->
                 <div class="relative w-full h-[340px] sm:h-[420px] md:h-[460px] flex items-center justify-center overflow-hidden mb-10 coverflow-stage touch-pan-y" id="coverflow-container">
                     <!-- Injected via JS -->
                 </div>
@@ -1269,24 +1277,30 @@
                     <!-- Injected via JS -->
                 </div>
 
-                <!-- 2. Remaining 29 Photos in Elegant Dual-Row Counter-Scrolling Marquee -->
-                <div class="space-y-5 relative overflow-hidden py-2">
+                <!-- 2. Remaining 29 Photos in 4-Row Counter-Scrolling Marquee -->
+                <div class="space-y-4 sm:space-y-5 relative overflow-hidden py-2">
                     <!-- Left & Right Fade Masks -->
                     <div class="pointer-events-none absolute inset-y-0 left-0 w-16 sm:w-28 bg-gradient-to-r from-[#070708] to-transparent z-20"></div>
                     <div class="pointer-events-none absolute inset-y-0 right-0 w-16 sm:w-28 bg-gradient-to-l from-[#070708] to-transparent z-20"></div>
 
                     <!-- Row 1: Scroll Left -->
                     <div class="gallery-marquee-row overflow-hidden">
-                        <div class="gallery-marquee-track gallery-marquee-left" id="gallery-marquee-row-1">
-                            <!-- Injected via JS -->
-                        </div>
+                        <div class="gallery-marquee-track gallery-marquee-left" id="gallery-marquee-row-1"></div>
                     </div>
 
                     <!-- Row 2: Scroll Right -->
                     <div class="gallery-marquee-row overflow-hidden">
-                        <div class="gallery-marquee-track gallery-marquee-right" id="gallery-marquee-row-2">
-                            <!-- Injected via JS -->
-                        </div>
+                        <div class="gallery-marquee-track gallery-marquee-right" id="gallery-marquee-row-2"></div>
+                    </div>
+
+                    <!-- Row 3: Scroll Left (Slow) -->
+                    <div class="gallery-marquee-row overflow-hidden">
+                        <div class="gallery-marquee-track gallery-marquee-left-slow" id="gallery-marquee-row-3"></div>
+                    </div>
+
+                    <!-- Row 4: Scroll Right (Slow) -->
+                    <div class="gallery-marquee-row overflow-hidden">
+                        <div class="gallery-marquee-track gallery-marquee-right-slow" id="gallery-marquee-row-4"></div>
                     </div>
                 </div>
 
@@ -1513,25 +1527,31 @@
     ========================================================= -->
     <script>
         /* -------------------------------------------------------
-           1. GLOBAL STATE & TOAST HELPER (NO alert()!)
+           3. CINEMATIC PRELOADER CURTAIN (FAST!)
         ------------------------------------------------------- */
-        let currentLang = 'id';
+        function runPreloader() {
+            const preloader = document.getElementById('preloader');
+            const percentEl = document.getElementById('preloader-percent');
+            const barEl = document.getElementById('preloader-bar');
+            let progress = 0;
 
-        function showToast(message) {
-            const container = document.getElementById('toast-container');
-            const toast = document.createElement('div');
-            toast.className = 'pointer-events-auto px-5 py-3.5 rounded-xl bg-white text-zinc-950 font-mono text-xs font-bold tracking-wider shadow-2xl border border-zinc-200 flex items-center gap-3 transform translate-y-4 opacity-0 transition-all duration-300';
-            toast.innerHTML = `<span class="w-2 h-2 rounded-full bg-black"></span><span>${message}</span>`;
-            container.appendChild(toast);
-
-            requestAnimationFrame(() => {
-                toast.classList.remove('translate-y-4', 'opacity-0');
-            });
-
-            setTimeout(() => {
-                toast.classList.add('translate-y-4', 'opacity-0');
-                setTimeout(() => toast.remove(), 350);
-            }, 3000);
+            const interval = setInterval(() => {
+                progress += Math.floor(Math.random() * 25) + 18;
+                if (progress >= 100) {
+                    progress = 100;
+                    clearInterval(interval);
+                    percentEl.textContent = '100%';
+                    barEl.style.width = '100%';
+                    setTimeout(() => {
+                        preloader.classList.add('loaded');
+                        document.body.classList.add('hero-ready');
+                        triggerScrambleAll();
+                    }, 120);
+                } else {
+                    percentEl.textContent = String(progress).padStart(2, '0') + '%';
+                    barEl.style.width = progress + '%';
+                }
+            }, 20);
         }
 
         // Clipboard Copy using document.execCommand('copy') for iframe compatibility
@@ -2085,14 +2105,53 @@
         }
 
         /* -------------------------------------------------------
-           13. 36-PHOTO GALLERY (7-PHOTO 3D COVERFLOW + MARQUEE)
+           13. 36-PHOTO GALLERY (7-PHOTO 3D COVERFLOW + 4-ROW MARQUEE)
+               Includes automatic .HEIC -> JPEG fallback conversion!
         ------------------------------------------------------- */
+        const heicCache = new Map();
+
+        async function resolveImageFallback(imgEl, src, label, fallbackFn) {
+            // Prevent infinite error loop
+            if (imgEl.dataset.fallbackTried) return;
+            imgEl.dataset.fallbackTried = 'true';
+
+            const isHeic = /\.heic$/i.test(src);
+            if (isHeic && typeof heic2any !== 'undefined') {
+                try {
+                    if (heicCache.has(src)) {
+                        imgEl.src = heicCache.get(src);
+                        return;
+                    }
+                    const response = await fetch(src);
+                    if (!response.ok) throw new Error('Fetch failed');
+                    const blob = await response.blob();
+                    const convertedBlob = await heic2any({
+                        blob,
+                        toType: 'image/jpeg',
+                        quality: 0.78
+                    });
+                    const finalBlob = Array.isArray(convertedBlob) ? convertedBlob[0] : convertedBlob;
+                    const objectUrl = URL.createObjectURL(finalBlob);
+                    heicCache.set(src, objectUrl);
+                    imgEl.src = objectUrl;
+                    return;
+                } catch (err) {
+                    console.warn('HEIC auto-convert fallback failed for:', src, err);
+                }
+            }
+            imgEl.src = fallbackFn(label);
+        }
+
         function initGallery() {
             const container = document.getElementById('coverflow-container');
             const dotsContainer = document.getElementById('coverflow-dots');
-            const row1 = document.getElementById('gallery-marquee-row-1');
-            const row2 = document.getElementById('gallery-marquee-row-2');
-            if (!container || !row1 || !row2) return;
+            const rows = [
+                document.getElementById('gallery-marquee-row-1'),
+                document.getElementById('gallery-marquee-row-2'),
+                document.getElementById('gallery-marquee-row-3'),
+                document.getElementById('gallery-marquee-row-4')
+            ];
+            if (!container || rows.some(r => !r)) return;
 
             // Exact filenames from src/Gallery/ (1 - 36)
             const galleryFiles = [
@@ -2122,7 +2181,7 @@
                     label: `ARCHIVE #${file.split('.')[0].padStart(2, '0')}`
                 }));
 
-            // Helper fallback for placeholder if image is missing or HEIC unsupported by browser
+            // Helper fallback for placeholder if image is missing or HEIC unsupported
             const fallbackUrl = (label) => `https://placehold.co/600x750/18181b/a1a1aa?text=${encodeURIComponent(label)}`;
 
             // Lightbox handlers
@@ -2132,8 +2191,9 @@
             const lightboxClose = document.getElementById('lightbox-close');
 
             function openLightbox(src, label) {
-                lightboxImg.src = src;
-                lightboxImg.onerror = () => { lightboxImg.onerror = null; lightboxImg.src = fallbackUrl(label); };
+                delete lightboxImg.dataset.fallbackTried;
+                lightboxImg.src = heicCache.get(src) || src;
+                lightboxImg.onerror = () => resolveImageFallback(lightboxImg, src, label, fallbackUrl);
                 lightboxCaption.textContent = label;
                 lightbox.classList.remove('hidden');
                 lightbox.classList.add('flex');
@@ -2160,13 +2220,15 @@
                 card.className = 'coverflow-card w-[220px] h-[290px] sm:w-[270px] sm:h-[360px] md:w-[300px] md:h-[390px] rounded-2xl overflow-hidden border border-zinc-700/70 bg-zinc-900 shadow-2xl group';
                 card.innerHTML = `
                     <img src="${item.src}" alt="${item.label}" loading="eager" decoding="async"
-                         onerror="this.onerror=null; this.src='${fallbackUrl(item.label)}';"
                          class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105">
                     <div class="absolute inset-x-0 bottom-0 p-4 bg-gradient-to-t from-black/85 via-black/30 to-transparent flex items-center justify-between">
                         <span class="text-[10px] font-mono tracking-widest text-white uppercase">${item.label}</span>
                         <span class="text-[9px] font-mono text-zinc-400">0${idx + 1} / 0${total}</span>
                     </div>
                 `;
+                const img = card.querySelector('img');
+                img.addEventListener('error', () => resolveImageFallback(img, item.src, item.label, fallbackUrl));
+
                 card.addEventListener('click', () => {
                     if (idx === activeIndex) {
                         openLightbox(item.src, item.label);
@@ -2262,36 +2324,46 @@
             window.addEventListener('resize', updateCoverflow);
             updateCoverflow();
 
-            // 2) Build Dual-Row Infinite Marquee (Remaining 29 Photos with Lazy Loading)
-            const half = Math.ceil(restItems.length / 2);
-            const firstHalf = restItems.slice(0, half);
-            const secondHalf = restItems.slice(half);
+            // 2) Build 4-Row Infinite Marquee (Remaining 29 Photos divided evenly)
+            const chunkSize = Math.ceil(restItems.length / 4);
+            const rowChunks = [
+                restItems.slice(0, chunkSize),
+                restItems.slice(chunkSize, chunkSize * 2),
+                restItems.slice(chunkSize * 2, chunkSize * 3),
+                restItems.slice(chunkSize * 3)
+            ];
 
             function createMarqueeTile(item, idx) {
-                const widthClass = idx % 3 === 0 ? 'w-56 sm:w-72' : (idx % 3 === 1 ? 'w-44 sm:w-52' : 'w-52 sm:w-64');
+                const widthClass = idx % 3 === 0 ? 'w-52 sm:w-64' : (idx % 3 === 1 ? 'w-40 sm:w-48' : 'w-48 sm:w-60');
                 const tile = document.createElement('button');
                 tile.type = 'button';
-                tile.className = `${widthClass} h-36 sm:h-44 shrink-0 rounded-2xl overflow-hidden border border-zinc-800/80 bg-zinc-900 relative group cursor-pointer focus:outline-none hover:border-white/50 transition-colors`;
+                tile.className = `${widthClass} h-32 sm:h-40 shrink-0 rounded-2xl overflow-hidden border border-zinc-800/80 bg-zinc-900 relative group cursor-pointer focus:outline-none hover:border-white/50 transition-colors`;
                 tile.innerHTML = `
                     <img src="${item.src}" alt="${item.label}" loading="lazy" decoding="async"
-                         onerror="this.onerror=null; this.src='${fallbackUrl(item.label)}';"
                          class="w-full h-full object-cover grayscale-[35%] group-hover:grayscale-0 group-hover:scale-105 transition-all duration-500">
                     <div class="absolute inset-0 bg-black/25 group-hover:bg-transparent transition-colors"></div>
                     <span class="absolute bottom-2.5 left-3 text-[9px] font-mono tracking-widest text-white/90 bg-black/60 backdrop-blur-sm px-2 py-0.5 rounded-full opacity-0 group-hover:opacity-100 transition-opacity">${item.label}</span>
                 `;
+                const img = tile.querySelector('img');
+                img.addEventListener('error', () => resolveImageFallback(img, item.src, item.label, fallbackUrl));
+
                 tile.addEventListener('click', () => openLightbox(item.src, item.label));
                 return tile;
             }
 
             // Duplicate each row once for seamless infinite scrolling
-            [...firstHalf, ...firstHalf].forEach((item, idx) => row1.appendChild(createMarqueeTile(item, idx)));
-            [...secondHalf, ...secondHalf].forEach((item, idx) => row2.appendChild(createMarqueeTile(item, idx + 1)));
+            rowChunks.forEach((chunk, rowIdx) => {
+                const targetRow = rows[rowIdx];
+                [...chunk, ...chunk].forEach((item, idx) => {
+                    targetRow.appendChild(createMarqueeTile(item, idx + rowIdx));
+                });
+            });
         }
 
         /* -------------------------------------------------------
-           14. BOOTSTRAP ON WINDOW LOAD
+           14. BOOTSTRAP ON DOM READY (NO WAITING FOR HEAVY IMAGES!)
         ------------------------------------------------------- */
-        window.onload = function () {
+        document.addEventListener('DOMContentLoaded', function () {
             runPreloader();
             initThreeJSBackground();
             initMagneticCursor();
@@ -2301,8 +2373,9 @@
             initObservers();
             initFilters();
             initMenuAndForm();
-            initGallery();
-        };
+            // Render galeri sedikit setelah halaman tampil agar tidak memblokir loading awal
+            setTimeout(initGallery, 150);
+        });
     </script>
 </body>
 </html>
